@@ -859,9 +859,25 @@ float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
   float camo=smoothstep(.42,.58,n)-smoothstep(.62,.74,n)*.6;float weave=.93+.07*sin(vOP.y*900.)*sin((vOP.x+vOP.z)*900.);
   float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
   float k=smoothstep(.008,.04,lum)*(1.-smoothstep(.25,.4,sat));diffuseColor.rgb*=mix(1.,mix(.78,1.16,camo)*weave,k);}`)
- .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.9+.2*vn(vOP*33.)),.5,1.);')};
+ .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ roughnessFactor=clamp(roughnessFactor*(.9+.2*vn(vOP*33.)),.5,1.);
+ #ifndef CAMO_ATTR
+ {vec3 ru=vec3(.262,.212,.111),bu=vec3(.024,.033,.06);float dr=distance(vColor.rgb,ru),db=distance(vColor.rgb,bu);float cm=dr<.035?1.:db<.012?2.:0.;
+  if(cm>.5){vec3 c;if(cm<1.5){vec3 p=vOP*vec3(5.,3.2,5.);float a=vn(p)*.6+vn(p*2.3)*.3+vn(p*6.)*.1,b=vn(p*1.7+7.)*.65+vn(p*4.1)*.35,d=vn(p*3.3+13.);
+   c=vec3(.38,.31,.2);c=mix(c,vec3(.2,.21,.12),smoothstep(.5,.56,a));c=mix(c,vec3(.27,.19,.11),smoothstep(.58,.63,b)*(1.-smoothstep(.5,.56,a)*.5));c=mix(c,vec3(.52,.46,.33),smoothstep(.66,.7,d));c=mix(c,vec3(.12,.09,.06),smoothstep(.72,.76,vn(p*2.6+31.)));}
+   else{vec3 q=floor(vOP*55.)/55.;float a=vn(q*6.),b=vn(q*13.+5.);c=vec3(.15,.18,.25);c=mix(c,vec3(.24,.27,.34),step(.48,a));c=mix(c,vec3(.07,.08,.1),step(.62,b));c=mix(c,vec3(.34,.36,.4),step(.74,vn(q*9.+19.)));}
+   diffuseColor.rgb=pow(c,vec3(2.2))*(.94+.06*sin(vOP.y*1100.)*sin((vOP.x+vOP.z)*1100.));roughnessFactor=.86;}}
+ #endif`)};
 
-const CHMATM=CHMAT.clone();CHMATM.side=THREE.DoubleSide;CHMATM.skinning=true;CHMATM.onBeforeCompile=CHMAT.onBeforeCompile;
+const CHMATM=CHMAT.clone();CHMATM.side=THREE.DoubleSide;CHMATM.skinning=true;
+/* 실사풍 위장무늬(몸에 붙어 움직임): 1=멀티캠풍(레드), 2=디지털 도심(블루) */
+CHMATM.onBeforeCompile=sh=>{CHMAT.onBeforeCompile(sh);sh.fragmentShader='#define CAMO_ATTR\n'+sh.fragmentShader;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aCam;varying float vCam;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCam=aCam;');
+ sh.fragmentShader=sh.fragmentShader.replace('varying vec3 vOP;','varying vec3 vOP;varying float vCam;').replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ if(vCam>.5){float sh2=dot(diffuseColor.rgb,vec3(.3,.59,.11));vec3 c;
+  if(vCam<1.5){vec3 p=vOP*vec3(5.,3.2,5.);float a=vn(p)*.6+vn(p*2.3)*.3+vn(p*6.)*.1,b=vn(p*1.7+7.)*.65+vn(p*4.1)*.35,d=vn(p*3.3+13.);
+   c=vec3(.38,.31,.2);c=mix(c,vec3(.2,.21,.12),smoothstep(.5,.56,a));c=mix(c,vec3(.27,.19,.11),smoothstep(.58,.63,b)*(1.-smoothstep(.5,.56,a)*.5));c=mix(c,vec3(.52,.46,.33),smoothstep(.66,.7,d));c=mix(c,vec3(.12,.09,.06),smoothstep(.72,.76,vn(p*2.6+31.)));}
+  else{vec3 q=floor(vOP*55.)/55.;float a=vn(q*6.),b=vn(q*13.+5.);c=vec3(.15,.18,.25);c=mix(c,vec3(.24,.27,.34),step(.48,a));c=mix(c,vec3(.07,.08,.1),step(.62,b));c=mix(c,vec3(.34,.36,.4),step(.74,vn(q*9.+19.)));}
+  float wv=.94+.06*sin(vOP.y*1100.)*sin((vOP.x+vOP.z)*1100.);diffuseColor.rgb=pow(c,vec3(2.2))*wv*clamp(sh2*9.,.75,1.25);roughnessFactor=.86;}`)};
 const LOOK={
  b:{uni:0x2b3346,uni2:0x232a3a,pant:0x2a3142,pant2:0x222838,vest:0x16191f,vest2:0x22262e,pack:0x1b1e24,helm:0x1c2029,acc:0x3f7bff,face:0x1d2027,boot:0x141516,glove:0x18191b,pad:0x111317},
  r:{uni:0x8c7d5e,uni2:0x786a4f,pant:0x555839,pant2:0x484b30,vest:0x6e5d42,vest2:0x5e4f38,pack:0x5c4c35,helm:0x3b3027,acc:0xd8382c,face:0x2b2521,boot:0x2c2319,glove:0x2a241d,pad:0x3d3428}};
@@ -1060,6 +1076,7 @@ function skinGeo(team,fem){const ck=team+(fem?'f':'');if(skinCache[ck])return sk
   else{a=o+1;b=o+2;w=1-sstep(.05,.15,y)}
   si[i*4]=a;si[i*4+1]=b;sw[i*4]=1-w;sw[i*4+1]=w}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+ {const cm=new Float32Array(n);for(let i=0;i<n;i++){const k=K[i];cm[i]=(k===1||k===2||k===5)?(B?2:1):0}g.setAttribute('aCam',new THREE.BufferAttribute(cm,1))}
  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.computeBoundingSphere();return skinCache[ck]=g}
 function solGeo(team){const key=team+DET;if(solCache[key])return solCache[key];
 const b=bodyGeo(team),l=legGeo(LOOK[team],false),r=legGeo(LOOK[team],true);
