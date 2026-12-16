@@ -1385,7 +1385,7 @@ function glbParts(name,gripTo,muzU){const sc=GLBM[name];if(!sc)return null;const
   g.setAttribute('color',new THREE.BufferAttribute(col,3));if(!g.attributes.uv){const uv=new Float32Array(n*2);g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}if(g.index)g.toNonIndexed&&0;
   parts.push({geo:g,mat:VM_MAT[GLB_MAT[mn]||'steel'],grp:/^MAG/.test(o.name)?'mag':''})});
  return {parts,mz:M.z*s+off.z,sight:S?S.y*s+off.y:null}}
-setTimeout(()=>loadGLB('m4','mdl/m4a1.glb',()=>{for(const t of['b','r'])delete vmCache['0'+t];for(const k in solCache){const c=solCache[k];if(c&&c.arm)for(const a in c.arm)if(/^0/.test(a))delete c.arm[a]}try{makeIcons()}catch(e){}if(typeof me!=='undefined'&&me.wIdx===0&&vm)setVM(0)}),0);
+setTimeout(()=>loadGLB('m4','mdl/m4a1.json',()=>{for(const t of['b','r'])delete vmCache['0'+t];for(const k in solCache){const c=solCache[k];if(c&&c.arm)for(const a in c.arm)if(/^0/.test(a))delete c.arm[a]}try{makeIcons()}catch(e){}if(typeof me!=='undefined'&&me.wIdx===0&&vm)setVM(0)}),0);
 /* 추가 총기 전용 부품 — 실루엣이 확실히 달라지게 */
 function vmExtra(k,ex,mz){const L=-mz;
  if(ex==='scar'){ /* 각진 상부 리시버·접이식 개머리·긴 총열덮개 */
