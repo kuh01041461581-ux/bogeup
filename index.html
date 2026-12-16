@@ -483,15 +483,22 @@ const W=[
  {n:'드라구노프',c:'SR',d:92,iv:.35,mag:10,res:20,rl:2.6,sp:.08,ms:.12,rk:.07,ac:0,spd:4.9,scope:1,pen:.8,zf:[34,15],base:7,pr:.95,rm:{[0x2d2e31]:0x6b3f22,[0xa99670]:0x5a341c},ex:'psg'},
  /* 27: 조준경 달린 돌격소총 (불펍) */
  {n:'UAR',c:'AR',ascope:1,zf:[38],d:34,iv:.085,mag:30,res:90,rl:2.0,sp:.0035,ms:.055,rk:.012,ac:.0055,spd:5.0,auto:1,fo:.92,base:0,pr:1.03,rm:{[0x4a4e53]:0x55603f,[0x3e4146]:0x4a5436,[0x9a8761]:0x3c4530},ex:'aug'},
+ /* 28~33: 추가 총기 */
+ {n:'HK416',c:'AR',d:32,iv:.08,mag:30,res:90,rl:2.1,sp:.0042,ms:.05,rk:.011,ac:.005,spd:5.15,auto:1,base:0,pr:1.05,rm:{[0x4a4e53]:0x34363a,[0x9a8761]:0x2b2c2f},ex:'hk416'},
+ {n:'M16A4',c:'AR',d:36,iv:.09,mag:30,res:90,rl:2.2,sp:.0032,ms:.058,rk:.013,ac:.0058,spd:5.0,auto:1,fo:.9,base:0,pr:.98,rm:{[0x4a4e53]:0x232427,[0x9a8761]:0x1e1f21},ex:'m16'},
+ {n:'FAMAS',c:'AR',d:30,iv:.065,mag:25,res:100,rl:2.3,sp:.005,ms:.052,rk:.013,ac:.006,spd:5.1,auto:1,base:0,pr:1.1,rm:{[0x4a4e53]:0x2a2b2e,[0x9a8761]:0x26272a},ex:'famas'},
+ {n:'Vector',c:'SMG',d:23,iv:.055,mag:25,res:100,rl:1.9,sp:.0062,ms:.012,rk:.0055,ac:.0045,spd:5.95,auto:1,base:2,pr:1.2,rm:{[0x4a4e53]:0x2a2b2d,[0x2d2e31]:0x202123},ex:'vector'},
+ {n:'M24',c:'SR',d:90,iv:1.35,mag:5,res:20,rl:3.2,sp:.1,ms:.16,rk:.12,ac:0,spd:4.85,scope:1,bolt:1,pen:.9,zf:[30,12],base:6,pr:.95,rm:{[0x5f6a45]:0x4a5233,[0x4c5637]:0x3d442a},ex:'m24'},
+ {n:'M1911',c:'PT',d:18,iv:.14,mag:7,res:35,rl:1.5,sp:.011,ms:.028,rk:.02,ac:.011,spd:5.9,fo:.8,base:9,pr:.95,rm:{[0x3a3c3f]:0x6d7075},ex:'m1911'},
 ];
 const SCP=()=>!!(me.scope&&W[me.wIdx]&&(W[me.wIdx].scope||W[me.wIdx].ascope));
 const WB=i=>W[i]&&W[i].base!==undefined?W[i].base:i;
 const wi8=w=>w.n==='Desert Eagle';
 /* 반동 패턴: 고정된 패턴(연습하면 제어 가능) — 초반 수직 상승 후 좌우로 휨 */
-const RP={0:{up:.02,climb:8,amp:.007,fq:.62,bias:.6},1:{up:.0354,climb:9,amp:.016,fq:.45,bias:-.3},2:{up:.0183,climb:6,amp:.0065,fq:.8,bias:.45},3:{up:.0225,climb:8,amp:.009,fq:.7,bias:-.4},9:{up:.0186,climb:4,amp:.009,fq:1.1,bias:.2},27:{up:.022,climb:8,amp:.008,fq:.6,bias:.4},15:{up:.0253,climb:8,amp:.009,fq:.55,bias:-.5},24:{up:.0316,climb:12,amp:.014,fq:.4,bias:.4},25:{up:.03,climb:12,amp:.016,fq:.35,bias:-.4},16:{up:.017,climb:9,amp:.006,fq:.7,bias:.3},17:{up:.017,climb:6,amp:.007,fq:.6,bias:-.3},18:{up:.0158,climb:9,amp:.006,fq:.9,bias:.5}};
+const RP={28:{up:.021,climb:8,amp:.007,fq:.6,bias:.5},29:{up:.024,climb:7,amp:.006,fq:.55,bias:.3},30:{up:.026,climb:9,amp:.011,fq:.75,bias:-.4},31:{up:.017,climb:10,amp:.008,fq:1.0,bias:.2},0:{up:.02,climb:8,amp:.007,fq:.62,bias:.6},1:{up:.0354,climb:9,amp:.016,fq:.45,bias:-.3},2:{up:.0183,climb:6,amp:.0065,fq:.8,bias:.45},3:{up:.0225,climb:8,amp:.009,fq:.7,bias:-.4},9:{up:.0186,climb:4,amp:.009,fq:1.1,bias:.2},27:{up:.022,climb:8,amp:.008,fq:.6,bias:.4},15:{up:.0253,climb:8,amp:.009,fq:.55,bias:-.5},24:{up:.0316,climb:12,amp:.014,fq:.4,bias:.4},25:{up:.03,climb:12,amp:.016,fq:.35,bias:-.4},16:{up:.017,climb:9,amp:.006,fq:.7,bias:.3},17:{up:.017,climb:6,amp:.007,fq:.6,bias:-.3},18:{up:.0158,climb:9,amp:.006,fq:.9,bias:.5}};
 for(const k in RP){const p=RP[k],n=W[k].mag;p.v=[];p.h=[];for(let i=0;i<n;i++){p.v.push((i<p.climb?p.up*(1+i*.07):p.up*.3)*.78);p.h.push((i<p.climb?p.bias*p.up*.18:p.amp*Math.sin((i-p.climb)*p.fq+.4)+p.bias*p.up*.22)*.75)}W[k].pat=p}
 const KNIFE=10,NADE={frag:11,flash:12,smoke:13},NT=['frag','flash','smoke'],BOMBW=14;
-const CATS=[['AR','돌격소총 AR',[0,1,15,16,27]],['SMG','기관단총 SMG',[2,3,17,18]],['SG','샷건',[4,5,19]],['SR','저격총 SR',[6,7,20,22,23,26]],['MG','기관총 MG',[24,25]]],SECS=[8,9,21];
+const CATS=[['AR','돌격소총 AR',[0,1,15,16,27,28,29,30]],['SMG','기관단총 SMG',[2,3,17,18,31]],['SG','샷건',[4,5,19]],['SR','저격총 SR',[6,7,20,32,22,23,26]],['MG','기관총 MG',[24,25]]],SECS=[8,9,21,33];
 const wname=i=>i===BOMBW?'C4':i==='self'?'자폭':(W[i]?W[i].n:'');
 
 /* ================= 맵 ================= */
@@ -686,7 +693,17 @@ function themeTex(k){if(THEMES[k])return THEMES[k];let wall=TX.wall,floor=TX.flo
   wall=tex(512,(g,s)=>brick(g,s,'#a6a39b','#9b988f','#7b786f'));
   floor=tex(512,(g,s)=>{g.fillStyle='#3d4240';g.fillRect(0,0,s,s);for(let y=0;y<s;y+=64)for(let x=0;x<s;x+=64){g.fillStyle=`rgba(255,255,255,${rnd(0,.04)})`;g.fillRect(x+1,y+1,62,62)}speck(g,s,s,20000,.15);g.strokeStyle='rgba(0,0,0,.4)';for(let i=0;i<=s;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,s);g.moveTo(0,i);g.lineTo(s,i);g.stroke()}})}
  return THEMES[k]={wall,floor}}
-function applyTheme(m){const th=themeTex(m.theme||THEME_OF[m.id]||'base');if(MAT.wall.map!==th.wall){MAT.wall.map=th.wall;if(GQ_HI)MAT.wall.normalMap=normOf(th.wall,2.6);MAT.wall.needsUpdate=true}if(MAT.floor.map!==th.floor){MAT.floor.map=th.floor;if(GQ_HI)MAT.floor.normalMap=normOf(th.floor,1.6);MAT.floor.needsUpdate=true}}
+/* 실사 PBR 텍스처(Poly Haven, CC0): 사진 질감을 기존 색에 곱해 디테일 + 실측 법선맵 */
+const PHT={cw:['concrete_wall_008',[141,133,112]],cf:['concrete_floor_worn_001',[86,86,84]],rm:['rusty_metal_02',[172,143,89]],as:['asphalt_02',[90,90,84]]};const PHC={};
+const WHITE1=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);WHITE1.needsUpdate=true;
+function phTex(k){if(PHC[k])return PHC[k];const [n,a]=PHT[k],L=new THREE.TextureLoader(),d=L.load('tex/'+n+'_diff.jpg'),nr=L.load('tex/'+n+'_nor_gl.jpg');d.encoding=THREE.sRGBEncoding;for(const t of[d,nr]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO}
+ const al=a.map(v=>Math.pow(v/255,2.2));return PHC[k]={d,n:nr,avg:new THREE.Vector3(al[0],al[1],al[2])}}
+function detailize(mat){if(!GQ_HI||!mat.isMeshStandardMaterial)return;const U={uD:{value:WHITE1},uDA:{value:new THREE.Vector3(1,1,1)},uDK:{value:0}};mat.userData=mat.userData||{};mat.userData.det=U;const prev=mat.onBeforeCompile;
+ mat.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);sh.fragmentShader='uniform sampler2D uD;uniform vec3 uDA;uniform float uDK;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 dd=sRGBToLinear(texture2D(uD,vUv)).rgb/max(uDA,vec3(.02));diffuseColor.rgb*=mix(vec3(1.),clamp(dd,0.,2.2),uDK);}')};mat.needsUpdate=true}
+function setDetail(mat,k,str=.75){if(!GQ_HI||!mat.userData||!mat.userData.det)return;const U=mat.userData.det;if(!k){U.uDK.value=0;return}const t=phTex(k);U.uD.value=t.d;U.uDA.value.copy(t.avg);U.uDK.value=str;mat.normalMap=t.n;mat.normalScale=new THREE.Vector2(1,1);mat.needsUpdate=true}
+setTimeout(()=>{try{for(const k of['wall','floor','metal'])detailize(MAT[k]);setDetail(MAT.metal,'rm',.6)}catch(e){}},0);
+const PH_OF={base:['cw','cf'],ware:[null,'cf'],dock:[null,'as'],range:['cw',null]};
+function applyTheme(m){{const th0=m.theme||THEME_OF[m.id]||'base',p=PH_OF[th0]||[null,null];setTimeout(()=>{try{if(p[0])setDetail(MAT.wall,p[0],.7);else{setDetail(MAT.wall,null);MAT.wall.normalMap=normOf(MAT.wall.map,2.6);MAT.wall.needsUpdate=true}if(p[1])setDetail(MAT.floor,p[1],.65);else{setDetail(MAT.floor,null);MAT.floor.normalMap=normOf(MAT.floor.map,1.6);MAT.floor.needsUpdate=true}}catch(e){}},0)}const th=themeTex(m.theme||THEME_OF[m.id]||'base');if(MAT.wall.map!==th.wall){MAT.wall.map=th.wall;if(GQ_HI)MAT.wall.normalMap=normOf(th.wall,2.6);MAT.wall.needsUpdate=true}if(MAT.floor.map!==th.floor){MAT.floor.map=th.floor;if(GQ_HI)MAT.floor.normalMap=normOf(th.floor,1.6);MAT.floor.needsUpdate=true}}
 function buildMap(i){applyTheme(MAPS[i]);
  if(mapG){scene.remove(mapG);mapG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map&&o.userData.own){o.material.map.dispose();o.material.dispose()}})}
  mapG=new THREE.Group();scene.add(mapG);colliders=[];curMap=i;const m=MAPS[i],[MW,MD]=m.size;{const S2=Math.max(MW,MD)/2+6;Object.assign(sun.shadow.camera,{left:-S2,right:S2,top:S2,bottom:-S2});sun.shadow.camera.updateProjectionMatrix()}
@@ -1086,7 +1103,7 @@ const metalTex=tex(256,(g,S)=>{g.fillStyle='#d4d4d4';g.fillRect(0,0,S,S);speck(g
 const polyTex=tex(256,(g,S)=>{g.fillStyle='#e2e2e2';g.fillRect(0,0,S,S);speck(g,S,S,14000,.12);speck(g,S,S,4000,.12,1);blobs(g,S,S,10,10,30,['rgba(0,0,0,.05)','rgba(255,255,255,.06)'],8)});polyTex.repeat.set(20,20);
 /* 총기 각인 데칼 아틀라스(8줄) */
 const DECALS=['M4A1 CARBINE   CAL 5.56MM   SER A0471235','SAFE    SEMI    AUTO','7.62x39   No 1984 0417','.338 LAPUA MAG   L115A3','3-12x56   MIL-DOT   1/4 MOA','.50 A.E.   PISTOL   SER 33819','5.56 NATO  ▸ 30RD','▮▮ CAUTION: CLEAR WEAPON ▮▮'];
-const DROWS=40,CAL=n=>/AK|드라구노프|PKM/.test(n)?(/AK/.test(n)?'7.62x39':'7.62x54R'):/M82/.test(n)?'.50 BMG':/AWM|L96/.test(n)?'.338 LM':/PSG|SR-25|M24|SR/.test(n)?'7.62 NATO':/UMP|USP|M1911|Colt/.test(n)?'.45 ACP':/MP7/.test(n)?'4.6x30':/M870|SPAS|AA-12|S12|870/.test(n)?'12 GAUGE':/DE|이글/.test(n)?'.50 AE':/MP5|글록|Glock|P90|9/.test(n)?'9MM PARA':'5.56 NATO';
+const DROWS=48,CAL=n=>/AK|드라구노프|PKM/.test(n)?(/AK/.test(n)?'7.62x39':'7.62x54R'):/M82/.test(n)?'.50 BMG':/AWM|L96/.test(n)?'.338 LM':/PSG|SR-25|M24|SR/.test(n)?'7.62 NATO':/UMP|USP|M1911|Colt/.test(n)?'.45 ACP':/MP7/.test(n)?'4.6x30':/M870|SPAS|AA-12|S12|870/.test(n)?'12 GAUGE':/DE|이글/.test(n)?'.50 AE':/MP5|글록|Glock|P90|9/.test(n)?'9MM PARA':'5.56 NATO';
 W.forEach((w,i)=>DECALS[8+i]=(w.n||'').replace(/[^\x20-\x7e]/g,'').trim().toUpperCase()+'   CAL '+CAL(w.n||'')+'   SER '+String(10000+i*7919%89999));
 const decalTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=2048;const g=c.getContext('2d');g.clearRect(0,0,1024,2048);
  DECALS.forEach((t,i)=>{g.font='bold 40px "Courier New",monospace';g.textBaseline='middle';const y=i*(2048/DROWS)+2048/DROWS/2;g.fillStyle='rgba(0,0,0,.55)';g.fillText(t,14,y+3);g.fillStyle='rgba(225,228,232,.92)';g.fillText(t,12,y)});
@@ -1354,6 +1371,22 @@ function vmExtra(k,ex,mz){const L=-mz;
  if(ex==='aug'){ /* 일체형 조준경 + 수직 손잡이 + 녹색 몸통 */
   k.RB('poly',.06,.03,.07,0,.075,.02,0x3c4530,{r:.008});k.C('steel',.021,.021,.2,0,.118,.03,0x1a1c1e);k.C('steel',.026,.026,.035,0,.118,-.08,0x1a1c1e);k.C('steel',.025,.025,.03,0,.118,.14,0x1a1c1e);
   k.C('lens',.017,.017,.003,0,.118,-.098);k.RB('poly',.03,.08,.035,0,-.05,.3,0x3c4530,{r:.01});k.RB('poly',.064,.07,.24,0,.01,-.16,0x55603f,{r:.02});return mz}
+ if(ex==='hk416'){ /* 피스톤 가스블록·두꺼운 쿼드레일·슬림 개머리 */
+  for(const[x,y,rz]of[[.031,.024,Math.PI/2],[-.031,.024,Math.PI/2],[0,-.012,0]])for(let i=0;i<14;i++)k.RB('steel',rz?.006:.03,rz?.03:.006,.012,x+(rz?Math.sign(x)*.003:0),y+(rz?0:Math.sign(y-.024)*.003),.17+i*.02,0x1e1f21,{r:.001});
+  k.RB('steel',.03,.03,.03,0,.02,.47,0x232427,{r:.004});k.RB('poly',.058,.075,.15,0,-.01,-.3,0x2b2c2f,{r:.012});k.RB('rubber',.06,.08,.012,0,-.01,-.38,0x111111,{r:.004});return mz}
+ if(ex==='m16'){ /* 긴 총열·둥근 2단 총열덮개·고정 A2 개머리 */
+  k.C('poly',.031,.027,.32,0,.014,.17,0x1e1f21,{seg:20});for(let i=0;i<12;i++)k.C('poly',.0315,.0315,.006,0,.014,.18+i*.025,0x161718,{seg:20});k.C('steel',.032,.032,.02,0,.014,.155,0x2a2b2e);
+  k.C('steel',.0075,.0075,.12,0,.014,L-.12,0x1f2022);k.RB('poly',.05,.085,.27,0,-.012,-.35,0x1e1f21,{r:.012});k.RB('rubber',.052,.09,.012,0,-.012,-.49,0x101010,{r:.004});return mz-.1}
+ if(ex==='famas'){ /* 불펍·긴 운반손잡이(가늠자 내장)·양각대 */
+  k.P('poly',[[-.2,.062],[.22,.062],[.22,.072],[.18,.1],[-.15,.1],[-.2,.074]],.016,0x26272a,{holes:[[[-.13,.07],[.15,.07],[.13,.092],[-.11,.092]]]});
+  k.RB('poly',.066,.08,.3,0,.0,-.18,0x2a2b2e,{r:.02});k.RB('poly',.03,.07,.032,0,-.04,.22,0x26272a,{r:.008});for(const s2 of[-1,1])k.C('steel',.004,.004,.2,s2*.012,-.02,.2,0x1a1b1d);return mz}
+ if(ex==='vector'){ /* 수직 노리쇠 박스·각진 하부·접이식 개머리 */
+  k.RB('poly',.052,.13,.17,0,-.035,.09,0x2a2b2d,{r:.012});k.RB('poly',.056,.02,.3,0,.07,.07,0x202123,{r:.004}).teeth(-.06,.2,.082);k.RB('poly',.03,.07,.035,0,-.12,.2,0x202123,{r:.01});
+  k.RB('steel',.02,.06,.16,0,.0,-.24,0x202123,{r:.006});return mz}
+ if(ex==='m24'){ /* 녹색 합성 개머리·볼트 손잡이·무거운 총열 */
+  k.C('steel',.012,.012,.3,0,.048,.4,0x1f2022);k.S('steel',.011,.05,.045,-.05,0x1c1d1f);k.C('steel',.004,.004,.05,.028,.045,-.05,0x1c1d1f);return mz}
+ if(ex==='m1911'){ /* 해머·그립 세이프티·나무 그립 패널 */
+  k.RB('steel',.012,.016,.012,0,.03,-.085,0x2a2b2e,{r:.003});k.RB('steel',.03,.03,.012,0,-.005,-.08,0x5d6065,{r:.004});for(const s2 of[-1,1])k.RB('wood',.004,.06,.034,s2*.0165,-.055,-.045,0xffffff,{r:.003});return mz}
  if(ex==='usp'){ /* 긴 소음기 + 각진 슬라이드 */
   k.C('steel',.017,.017,.16,0,.02,.135,0x1e1f21);k.C('steel',.018,.018,.01,0,.02,.29,0x111213);k.C('steel',.006,.006,.002,0,.02,.301,0x050505);k.RB('steel',.034,.008,.14,0,.038,.05,0x2c2d30,{r:.003});return mz-.16}
  return mz}
@@ -1744,7 +1777,7 @@ function setVM(wi){if(vm){vmScene.remove(vm);vm=null}if(wi===null||wi===undefine
   vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;o.geometry.computeBoundingBox();const bx=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bx.min.x<-.12)return;const P=o.geometry.attributes.position;
    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028)continue;
     if(v.z>fz0&&v.z<fz1&&v.y>fy2&&Math.abs(v.x)<.0035){fy2=v.y;fz2=v.z}if(v.z>fz0&&v.z<fz1&&v.y>fy){fy=v.y;fz=v.z}if(v.z>rz0&&v.z<rz1&&v.y>ry){ry=v.y;rz=v.z}if(v.z>-.2&&v.z<.16&&v.y>oy)oy=v.y}});
-  const ud2=vm.userData;{let x0=9,x1=-9;vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028||v.z<=fz0||v.z>=fz1||v.y<fy-.005)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x)}});ud2.sightX=x0<x1?(x0+x1)/2:0}const OPT=w.zoom1||/^(M4A1|P90)$/.test(w.n||'');
+  const ud2=vm.userData;{let x0=9,x1=-9;vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028||v.z<=fz0||v.z>=fz1||v.y<fy-.005)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x)}});ud2.sightX=x0<x1?(x0+x1)/2:0}const OPT=w.zoom1||/^(M4A1|P90|HK416|M16A4)$/.test(w.n||'');
   if(OPT){ud2.adsA=0;ud2.sightY=oy-.022;ud2.adsZ=-.3;ud2.cutD=.62;ud2.rearD=0;ud2.sMode=3}
   else if(fy>-1&&ry>-1&&rz>fz){/* 고증: 가늠쇠 끝(탄착점)을 화면 정중앙에, 시선은 총열과 평행. 눈~가늠쇠 사이 가림은 가늠자 모양(구멍/홈)으로 잘라냄 */
    ud2.noPost=fy2<=-1||w.c==='SG';if(fy2>-1){fy=fy2;fz=fz2}ud2.adsA=0;ud2.sightY=fy-.0012;const rd=pt?.42:.32;ud2.adsZ=-rd-rz;const fd=-(ud2.adsZ+fz);ud2.cutD=Math.max(rd+.02,fd-.03);ud2.rearD=rd-.035;ud2.sMode=(pt||/AK|드라구노프|M870|SPAS|AA-12|PKM|USP|Glock|Desert/.test(w.n||''))?2:1}else{ud2.adsA=0;ud2.sightY=.08;ud2.adsZ=-.3}vm.position.copy(p);vm.rotation.copy(r)}}
