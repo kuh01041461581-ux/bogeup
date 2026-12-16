@@ -1108,8 +1108,10 @@ const ADSU={value:new THREE.Vector4(0,0,0,0)},ADSR={value:new THREE.Vector2(1,1)
 for(const k in VM_MAT){const m=VM_MAT[k];m.onBeforeCompile=sh=>{sh.uniforms.uAds=ADSU;sh.uniforms.uRes=ADSR;
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uAds;uniform vec2 uRes;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  if(uAds.x>.5&&vViewPosition.z<uAds.w)discard;
- if(uAds.x>.5&&vViewPosition.z<uAds.z){vec2 d=gl_FragCoord.xy-uRes*.5;float r=uAds.y;
-  if(uAds.x<1.5||uAds.x>2.5){if(length(d)<r*(uAds.x>2.5?1.7:1.))discard;}else{if(abs(d.x)<r*.55&&d.y>-r*1.1)discard;}}`)}}
+ if(uAds.x>.5){vec2 d=gl_FragCoord.xy-uRes*.5;float r=uAds.y;
+  /* 화면 중앙 원 안에는 탄착점(가늠쇠 끝) 말고 아무것도 보이지 않게 */
+  if(uAds.x>2.5){if(length(d)<r)discard;}
+  else if(length(d)<r){bool post=abs(d.x)<r*.075&&d.y<.5&&vViewPosition.z>uAds.z;if(!post)discard;}}`)}}
 const _shape=(pts,holes)=>{const s=new THREE.Shape(pts.map(([u,v])=>new THREE.Vector2(u,v)));for(const h of holes||[])s.holes.push(new THREE.Path(h.map(([u,v])=>new THREE.Vector2(u,v))));return s};
 let VREMAP=null;const cmap=c=>VREMAP&&VREMAP[c]!==undefined?VREMAP[c]:c;
 function VMK(){const B={};let cur='';const gb0=m=>{const k2=cur?m+'|'+cur:m;return B[k2]||(B[k2]=Object.assign(new GB(),{bev:1}))};const gb=m=>{const g0=gb0(m);return{add:(geo,x,y,z,col,o)=>g0.add(geo,x,y,z,cmap(col),o),sph:(r,x,y,z,col,o)=>g0.sph(r,x,y,z,cmap(col),o)}};
@@ -1736,14 +1738,16 @@ function fwd(){return new V3(-Math.sin(me.yaw)*Math.cos(me.pitch),Math.sin(me.pi
 /* ---------- 무기 조작 ---------- */
 let vm=null;const vmSway={x:0,y:0};const punch={x:0,z:0};let vmKick=0,shake=0;
 function setVM(wi){if(vm){vmScene.remove(vm);vm=null}if(wi===null||wi===undefined)return;vm=buildVM(wi,me.team);vmScene.add(vm);
- /* 가늠좌 높이: 총 윗면(가늠쇠·조준경)이 화면 정중앙에 오도록 */ {const p=vm.position.clone(),r=vm.rotation.clone();vm.position.set(0,0,0);vm.rotation.set(0,0,0);vm.updateMatrixWorld(true);const w=W[wi]||{},mz=(vmCache[wi+me.team]||{mz:-.6}).mz,pt=w.c==='PT';let fy=-1,fz=0,ry=-1,rz=0,oy=-1,v=new THREE.Vector3();
+ /* 가늠좌 높이: 총 윗면(가늠쇠·조준경)이 화면 정중앙에 오도록 */ {const p=vm.position.clone(),r=vm.rotation.clone();vm.position.set(0,0,0);vm.rotation.set(0,0,0);vm.updateMatrixWorld(true);const w=W[wi]||{},mz=(vmCache[wi+me.team]||{mz:-.6}).mz,pt=w.c==='PT';let fy=-1,fz=0,fy2=-1,fz2=0,ry=-1,rz=0,oy=-1,v=new THREE.Vector3();
   /* 가늠쇠(총구 쪽 최고점)와 가늠좌(뒤쪽 최고점)를 찾아 두 점이 눈→표적 직선 위에 오게 */
   const fz0=mz-.02,fz1=mz+(pt?.08:.3),rz0=pt?mz+.12:-.16,rz1=pt?.12:.14;
   vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;o.geometry.computeBoundingBox();const bx=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bx.min.x<-.12)return;const P=o.geometry.attributes.position;
    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028)continue;
-    if(v.z>fz0&&v.z<fz1&&v.y>fy){fy=v.y;fz=v.z}if(v.z>rz0&&v.z<rz1&&v.y>ry){ry=v.y;rz=v.z}if(v.z>-.2&&v.z<.16&&v.y>oy)oy=v.y}});
-  const ud2=vm.userData;{let x0=9,x1=-9;vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028||v.z<=fz0||v.z>=fz1||v.y<fy-.005)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x)}});ud2.sightX=x0<x1?(x0+x1)/2:0}if(w.zoom1){ud2.adsA=0;ud2.sightY=oy-.022;ud2.adsZ=-.3;ud2.cutD=.62;ud2.rearD=0;ud2.sMode=3}else if(fy>-1&&ry>-1&&rz>fz){ry-=.006;fy-=.002;const a=Math.atan2(ry-fy,rz-fz);ud2.adsA=clamp(a,-.12,.12);
-   const ca=Math.cos(ud2.adsA),sa=Math.sin(ud2.adsA);const ryr=ry*ca-rz*sa,rzr=ry*sa+rz*ca;ud2.sightY=ryr;ud2.adsZ=-(pt?.4:.3)-rzr;const fzr=fy*sa+fz*ca,fd=-(ud2.adsZ+fzr),rd=pt?.4:.3;ud2.cutD=Math.max(rd+.03,fd-.05);ud2.rearD=rd-.035;ud2.sMode=(pt||/AK|드라구노프|M870|SPAS|AA-12/.test(w.n||''))?2:1}else{ud2.adsA=0;ud2.sightY=.08;ud2.adsZ=-.3}vm.position.copy(p);vm.rotation.copy(r)}}
+    if(v.z>fz0&&v.z<fz1&&v.y>fy2&&Math.abs(v.x)<.0035){fy2=v.y;fz2=v.z}if(v.z>fz0&&v.z<fz1&&v.y>fy){fy=v.y;fz=v.z}if(v.z>rz0&&v.z<rz1&&v.y>ry){ry=v.y;rz=v.z}if(v.z>-.2&&v.z<.16&&v.y>oy)oy=v.y}});
+  const ud2=vm.userData;{let x0=9,x1=-9;vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028||v.z<=fz0||v.z>=fz1||v.y<fy-.005)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x)}});ud2.sightX=x0<x1?(x0+x1)/2:0}const OPT=w.zoom1||/^(M4A1|P90)$/.test(w.n||'');
+  if(OPT){ud2.adsA=0;ud2.sightY=oy-.022;ud2.adsZ=-.3;ud2.cutD=.62;ud2.rearD=0;ud2.sMode=3}
+  else if(fy>-1&&ry>-1&&rz>fz){/* 고증: 가늠쇠 끝(탄착점)을 화면 정중앙에, 시선은 총열과 평행. 눈~가늠쇠 사이 가림은 가늠자 모양(구멍/홈)으로 잘라냄 */
+   ud2.noPost=fy2<=-1||w.c==='SG';if(fy2>-1){fy=fy2;fz=fz2}ud2.adsA=0;ud2.sightY=fy-.0012;const rd=pt?.42:.32;ud2.adsZ=-rd-rz;const fd=-(ud2.adsZ+fz);ud2.cutD=Math.max(rd+.02,fd-.03);ud2.rearD=rd-.035;ud2.sMode=(pt||/AK|드라구노프|M870|SPAS|AA-12|PKM|USP|Glock|Desert/.test(w.n||''))?2:1}else{ud2.adsA=0;ud2.sightY=.08;ud2.adsZ=-.3}vm.position.copy(p);vm.rotation.copy(r)}}
 function slotWeapon(s){return s===0?me.prim:s===1?me.sec:s===2?KNIFE:s===4?BOMBW:NADE[me.nadeSel]}
 function selectSlot(s){if(!me.alive)return;if(s===0&&me.prim==null)return;if(s===1&&me.sec==null)return;if(s===4&&(me.team!=='r'||G.bm!==0))return;if(s===3){const have=NT.filter(k=>me.nades[k]>0);if(!have.length)return;if(me.slot===3){const i=have.indexOf(me.nadeSel);me.nadeSel=have[(i+1)%have.length]}else if(!me.nades[me.nadeSel])me.nadeSel=have[0]}
  else if(s===me.slot)return;if(W[me.wIdx]&&W[me.wIdx].bolt)me.cool=0;if(me.slot!==s)me.prevSlot=me.slot;me.slot=s;me.wIdx=slotWeapon(s);me.switchT=.45;me.reloadT=0;me.scope=0;setVM(me.wIdx)}
@@ -2191,7 +2195,7 @@ function updateHUD(dt){const t=now();dtH=dt||.016;{const w=W[me.wIdx];const fm=m
  {me.dirT=Math.max(0,(me.dirT||0)-dt*.9);sty('dmgdir','opacity',(me.dirT*.9).toFixed(2));if(me.dirT>0&&me.lastHurtDir!==undefined){const a=((me.lastHurtDir-me.yaw)*-180/Math.PI);sty('dmgdir','transform','rotate('+Math.round(a)+'deg)')}}
  const sl=`<span class="${me.slot===0?'on':''}">1 ${me.prim!=null?W[me.prim].c:'—'}</span><span class="${me.slot===1?'on':''}">2 ${me.sec!=null?'권총':'—'}</span><span class="${me.slot===2?'on':''}">3 대검</span><span class="${me.slot===3?'on':''}">4 수류탄 ${me.nades.frag}</span>${me.team==='r'&&G.bm===0?`<span class="${me.slot===4?'on':''}">5 C4</span>`:''}`;if(hudCache.slots!==sl){hudCache.slots=sl;$('slots').innerHTML=sl}
  // 조준선
- const cr=el('cross');const adsOn=me.alive&&me.scope&&!SCP();sty('adsDot','display',adsOn?'block':'none');const showC=me.alive&&!(w.scope)&&!me.scope;sty('cross','display',showC?'':'none');
+ const cr=el('cross');const adsOn=me.alive&&me.scope&&!SCP()&&vm&&(vm.userData.sMode===3||vm.userData.noPost);sty('adsDot','display',adsOn?'block':'none');const showC=me.alive&&!(w.scope)&&!me.scope;sty('cross','display',showC?'':'none');
  if(showC){const moving=Math.hypot(me.vel.x,me.vel.z)>1;let sp=(w.sp||.01)+(w.ac||0)*Math.min(me.spray||0,12)+(moving?(w.ms||0):0)+(me.onG?0:.08);if(me.cr===2)sp*=.5;else if(me.cr)sp*=.7;xhK=Math.max(0,xhK-dtH*38);xhS=lerp(xhS,sp,1-Math.exp(-dtH*(sp<xhS?26:16)));const gap=Math.round(3+Math.tan(xhS)/Math.tan(cam.fov*Math.PI/360)*innerHeight/2+xhK);if(hudCache.gap!==gap){hudCache.gap=gap;const i=cr.children;i[0].style.top=(-gap-9)+'px';i[1].style.top=gap+'px';i[2].style.left=(-gap-9)+'px';i[3].style.left=gap+'px'}}
  sty('scope','display',me.alive&&SCP()?'block':'none');
  sty('flash','opacity',Math.min(1,me.flashT).toFixed(2));me.dmgT=Math.max(0,me.dmgT-dt);sty('dmg','opacity',Math.min(.9,me.dmgT*1.5+(me.alive&&me.hp<30?.25:0)).toFixed(2));
@@ -2238,7 +2242,7 @@ function frame(){requestAnimationFrame(frame);const t=now();const raw=t-last;let
  const sh=!me.alive&&specT&&specT.mesh,pv=sh&&sh.visible;if(sh)sh.visible=false;
  if(vm)vm.visible=me.alive&&!SCP();if(svm&&(me.alive||!specT))svm.visible=false;
  R.clear();R.render(scene,cam);if(sh)sh.visible=pv;
- if((me.alive&&vm&&!SCP())||(!me.alive&&specT&&svm)){{const u=vm&&me.alive?vm.userData:null;R.getDrawingBufferSize(ADSR.value);const on=u&&u.cutD&&(me.adsK||0)>.8;ADSU.value.set(on?u.sMode:0,ADSR.value.y*(u&&u.sMode===2?.03:.032),on?u.cutD:0,on&&u.rearD?u.rearD:0)}R.clearDepth();R.render(vmScene,vmCam)}}
+ if((me.alive&&vm&&!SCP())||(!me.alive&&specT&&svm)){{const u=vm&&me.alive?vm.userData:null;R.getDrawingBufferSize(ADSR.value);const on=u&&u.cutD&&(me.adsK||0)>.8;ADSU.value.set(on?u.sMode:0,ADSR.value.y*(u&&u.sMode===3?.13:.085),on?u.cutD:0,on&&u.rearD?u.rearD:0)}R.clearDepth();R.render(vmScene,vmCam)}}
 requestAnimationFrame(frame);
 window.__game={get G(){return G},me,get ents(){return ents},R,perf,get PR(){return PR}};
 /* ================= 맵 에디터 ================= */
