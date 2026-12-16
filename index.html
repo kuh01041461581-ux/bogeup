@@ -370,6 +370,7 @@ body.isTouch #ammo #pips{display:none}
   <div class="setg"><label>마우스 감도 <b id="sv_sens"></b></label><input type="range" id="s_sens" min="0.4" max="3" step="0.1"><small>게임 중 &lt; / &gt; 로도 조절</small></div>
   <div class="setg"><label>조준·스코프 감도 배율 <b id="sv_ads"></b></label><input type="range" id="s_ads" min="0.4" max="1.6" step="0.05"></div>
   <div class="setg"><label>시야각(FOV) <b id="sv_fov"></b></label><input type="range" id="s_fov" min="65" max="100" step="1"></div>
+  <div class="setg"><label>내 캐릭터</label><select id="s_fem"><option value="m">남군</option><option value="f">여군</option></select></div>
   <div class="setg"><label>그래픽 품질</label><select id="s_gq" onchange="try{localStorage.setItem('sa_gq',this.value)}catch(e){};if(confirm('적용하려면 새로고침이 필요합니다. 지금 새로고침할까요?'))location.reload()"><option value="hi">높음 (재질 요철·반사)</option><option value="lo">낮음 (저사양 PC)</option></select></div>
   <div class="setg"><label>전체 음량 <b id="sv_vol"></b></label><input type="range" id="s_vol" min="0" max="1.5" step="0.05"></div>
   <div class="setg"><label>발소리 크기 <b id="sv_step"></b></label><input type="range" id="s_step" min="0" max="3" step="0.25"><small>게임 중 , / . 로도 조절</small></div>
@@ -482,7 +483,7 @@ const BADCH=new RegExp('[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
 const V3=THREE.Vector3;
 let LS={};try{LS=JSON.parse(localStorage.getItem('depot-fps')||'{}')||{}}catch(e){}
-const saveLS=()=>{try{localStorage.setItem('depot-fps',JSON.stringify(LS))}catch(e){}};
+const saveLS=()=>{try{localStorage.setItem('depot-fps',JSON.stringify(LS))}catch(e){}};setTimeout(()=>{const e=document.getElementById('s_fem');if(!e)return;e.value=LS.fem?'f':'m';e.onchange=()=>{LS.fem=e.value==='f';saveLS();try{setupPreview()}catch(x){}}},0);
 
 /* ================= 무기 ================= */
 const W=[
@@ -1043,7 +1044,9 @@ const gearCache={};function gearGeo(team){if(gearCache[team])return gearCache[te
  RB(pv,.09,.11,.07,-.175,.93,.07,v2,{r:.02});RB(pv,.06,.08,.05,.17,.94,.05,v2,{r:.015});
  /* 오른쪽 허벅지 레그 홀스터 + 권총 손잡이 */ RB(th,.06,.16,.09,.085,-.18,.0,v2,{r:.015});RB(th,.035,.07,.06,.09,-.065,-.005,0x1b1c1f,{r:.008,rx:.15});for(const y of[-.12,-.22])th.add(new THREE.TorusGeometry(.085,.007,6,24),-.005,y,.0,dk,{rx:Math.PI/2,sx:1,sy:.95,vary:0});
  return gearCache[team]={chest:ch.build(),pelvis:pv.build(),thigh:th.build()}}
-function skinGeo(team){if(skinCache[team])return skinCache[team];const d=window.SOLM&&window.SOLM.all;if(!d)return null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+window.SOLMF=null;try{fetch('mdl/female.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.all)window.SOLMF=j}).catch(()=>{})}catch(e){}
+const isFemName=n=>{if(!n)return false;let h=7;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return h%3===0};
+function skinGeo(team,fem){const ck=team+(fem?'f':'');if(skinCache[ck])return skinCache[ck];const d=fem?(window.SOLMF&&window.SOLMF.all):(window.SOLM&&window.SOLM.all);if(!d)return null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
  const P=new Int16Array(b64(d[0]).buffer),N=new Int8Array(b64(d[1]).buffer),K=b64(d[2]),L=LOOK[team],B=team==='b';
  const pal=[L.boot,L.pant,L.uni,B?L.face:SKIN,L.vest,L.vest2,L.pad,L.helm,0x15171a,B?0x1a1c20:0x2a1d14].map(h=>new THREE.Color(h).convertSRGBToLinear());
  const n=P.length/3,pos=new Float32Array(n*3),nr=new Float32Array(n*3),col=new Float32Array(n*3),uv=new Float32Array(n*2),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
@@ -1057,7 +1060,7 @@ function skinGeo(team){if(skinCache[team])return skinCache[team];const d=window.
   else{a=o+1;b=o+2;w=1-sstep(.05,.15,y)}
   si[i*4]=a;si[i*4+1]=b;sw[i*4]=1-w;sw[i*4+1]=w}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
- g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.computeBoundingSphere();return skinCache[team]=g}
+ g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.computeBoundingSphere();return skinCache[ck]=g}
 function solGeo(team){const key=team+DET;if(solCache[key])return solCache[key];
 const b=bodyGeo(team),l=legGeo(LOOK[team],false),r=legGeo(LOOK[team],true);
  const[pelvis,chest]=splitGeo(b.torso,(x,y)=>y>=SPINE,[0,SPINE,0]);for(const lg of[l,r]){const[sh,ft]=splitGeo(lg.shin,(x,y)=>y<ANKLE[1]+.015,ANKLE);lg.shin=sh;ft.scale(.88,1,.84);lg.foot=ft}
@@ -1065,16 +1068,16 @@ const b=bodyGeo(team),l=legGeo(LOOK[team],false),r=legGeo(LOOK[team],true);
 function armFor(team,wi){const c=solGeo(team);return c.arm[wi]||(c.arm[wi]=armGeo(team,wi))}
 function setDet(e,d){const ud=e.mesh?e.mesh.userData:e.userData;if(ud.det===d)return;const prev=DET;DET=d;const c=solGeo(ud.team),M=ud.m;M.pelvis.geometry=c.pelvis;M.chest.geometry=c.chest;M.head.geometry=c.head;M.tL.geometry=c.legL.thigh;M.sL.geometry=c.legL.shin;M.fL.geometry=c.legL.foot;M.tR.geometry=c.legR.thigh;M.sR.geometry=c.legR.shin;M.fR.geometry=c.legR.foot;if(ud.skin){const hi=d===1;ud.skin.visible=hi;if(ud.skin.userData.helm)ud.skin.userData.helm.visible=hi;if(ud.skin.userData.gear)for(const m of ud.skin.userData.gear)m.visible=hi;for(const k of['pelvis','chest','head','tL','sL','fL','tR','sR','fR'])M[k].visible=!hi}ud.am.geometry=armFor(ud.team,ud.wi);DET=prev;ud.det=d}
 const blobGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),blobMat=new THREE.MeshBasicMaterial({map:soft,color:0x000000,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-function makeSoldier(team,name,wi=0){const c=solGeo(team),root=new THREE.Group(),body=new THREE.Group();root.add(body);const M=g=>{const m=new THREE.Mesh(g,CHMAT);m.receiveShadow=true;return m};const mm={};
+function makeSoldier(team,name,wi=0,fem){if(fem===undefined)fem=isFemName(name);const c=solGeo(team),root=new THREE.Group(),body=new THREE.Group();root.add(body);const M=g=>{const m=new THREE.Mesh(g,CHMAT);m.receiveShadow=true;return m};const mm={};
  /* 관절: 골반(body) → 허리(spine) → 가슴 → 목/머리·어깨(팔+총) / 골반 → 고관절 → 무릎 → 발목 */
  const pelvis=new THREE.Group();body.add(pelvis);mm.pelvis=M(c.pelvis);pelvis.add(mm.pelvis);
  const spine=new THREE.Group();spine.position.y=SPINE;body.add(spine);mm.chest=M(c.chest);spine.add(mm.chest);
  const neck=new THREE.Group();neck.position.y=NECK-SPINE;spine.add(neck);const head=new THREE.Group();neck.add(head);mm.head=M(c.head);head.add(mm.head);
  const hips=[],knees=[],ankles=[];[[-.11,c.legL,'L'],[.11,c.legR,'R']].forEach(([sx,lg,n])=>{const hp=new THREE.Group();hp.position.set(sx,.9,0);mm['t'+n]=M(lg.thigh);hp.add(mm['t'+n]);const kn=new THREE.Group();kn.position.set(...KNEE);mm['s'+n]=M(lg.shin);kn.add(mm['s'+n]);const an=new THREE.Group();an.position.set(...ANKLE);mm['f'+n]=M(lg.foot);an.add(mm['f'+n]);kn.add(an);hp.add(kn);pelvis.add(hp);hips.push(hp);knees.push(kn);ankles.push(an)});
  const shoulder=new THREE.Group();shoulder.position.set(0,1.38-SPINE,0);spine.add(shoulder);const arm=new THREE.Group();shoulder.add(arm);const am=M(armFor(team,wi));arm.add(am);
- let skin=null;const sg=!LS.procChar&&GQ_HI&&skinGeo(team);if(sg){root.updateMatrixWorld(true);const bones=[pelvis,spine,head,hips[0],knees[0],ankles[0],hips[1],knees[1],ankles[1]],bi=body.matrixWorld.clone().invert();
+ let skin=null;const sg=!LS.procChar&&GQ_HI&&(fem&&skinGeo(team,true)||skinGeo(team));if(sg){root.updateMatrixWorld(true);const bones=[pelvis,spine,head,hips[0],knees[0],ankles[0],hips[1],knees[1],ankles[1]],bi=body.matrixWorld.clone().invert();
   const inv=bones.map(o=>new THREE.Matrix4().multiplyMatrices(bi,o.matrixWorld).invert());skin=new THREE.SkinnedMesh(sg,CHMATM);skin.frustumCulled=false;skin.receiveShadow=true;body.add(skin);skin.bind(new THREE.Skeleton(bones,inv),new THREE.Matrix4());
-  const helm=new THREE.Mesh(helmGeo(team),CHMAT);helm.receiveShadow=true;head.add(helm);const gg=gearGeo(team),gc=new THREE.Mesh(gg.chest,CHMAT),gp=new THREE.Mesh(gg.pelvis,CHMAT),gt=new THREE.Mesh(gg.thigh,CHMAT);spine.add(gc);pelvis.add(gp);hips[1].add(gt);skin.userData.helm=helm;skin.userData.gear=[gc,gp,gt];for(const m of skin.userData.gear)m.visible=DET===1;
+  const helm=new THREE.Mesh(helmGeo(team),CHMAT);if(fem&&window.SOLMF){helm.scale.setScalar(.93);helm.position.set(0,.005,.004)}helm.receiveShadow=true;head.add(helm);const femM=fem&&sg===skinCache[team+'f'];const gg=gearGeo(team),gc=new THREE.Mesh(gg.chest,CHMAT),gp=new THREE.Mesh(gg.pelvis,CHMAT),gt=new THREE.Mesh(gg.thigh,CHMAT);if(!femM){spine.add(gc);pelvis.add(gp)}hips[1].add(gt);skin.userData.helm=helm;skin.userData.gear=femM?[gt]:[gc,gp,gt];for(const m of skin.userData.gear)m.visible=DET===1;
   const hi=DET===1;skin.visible=hi;helm.visible=hi;for(const k of['pelvis','chest','head','tL','sL','fL','tR','sR','fR'])mm[k].visible=!hi}
  const blob=new THREE.Mesh(blobGeo,blobMat);blob.scale.set(.95,1,.95);blob.position.y=.02;root.add(blob);
  const tag=makeTag(name||'',team);tag.position.y=2.15;root.add(tag);
@@ -1216,7 +1219,7 @@ const trigGuard=(k,u0,u1,v0,v1,col,th=.011)=>k.P('steel',[[u0,v0],[u1,v0],[u1,v1
 const trigger=(k,u,v,col=GC.part)=>k.P('steel',[[u,v],[u+.007,v],[u+.012,v-.017],[u+.008,v-.021],[u+.004,v-.012]],.006,col,{b:.001});
 const vmCache={};
 function vmGeo(wi0,team){const key=wi0+team;if(vmCache[key])return vmCache[key];const wi=WB(wi0),W0=W[wi0]||{};VREMAP=W0.rm||null;const k=VMK(),w=W[wi]||{c:'C4'};let mz=-.6,pos=[.155,-.17,-.43],rot=[.03,.09,0];
- if(wi0===0&&GLBM.m4){k.glb='m4';gripHand(k,team,0,-.07,0);foreHand(k,team,0,-.02,-.3)}
+ if(GLBDEF[wi0]&&GLBM[GLBDEF[wi0].n]){const D=GLBDEF[wi0];k.glb=D;D.h(k,team);if(D.pos)pos=D.pos;if(D.rot)rot=D.rot}
  else if(wi===0){ /* M4A1 카빈 */
   k.P('steel',[[-.08,0],[.165,0],[.165,.047],[-.08,.047]],.05,GC.gm);
   k.P('steel',[[-.07,0],[.155,0],[.155,-.034],[.12,-.034],[.122,-.092],[.044,-.092],[.046,-.034],[-.02,-.034],[-.07,-.022]],.048,GC.gm2);
@@ -1372,20 +1375,22 @@ k.grp('mag');  k.P('amber',[[-.16,.04],[.2,.04],[.21,.068],[-.16,.068]],.054,0xf
    if(y0<=ty-.006&&y1>=ty+.006&&u0<=tu-hw*.3&&u1>=tu+hw*.3){const x=(P[i]+P[i+3]+P[i+6])/3;if(x<mx)mx=x}}}
   if(mx<-.01){k.DC(8+wi,hw*2,.0075,mx-.0005,ty,tu,-1,{fr:.6});for(const du of[-hw*1.05,hw*1.05])k.S('steel',.0026,mx+.0004,ty-.014,tu+du,0x4a4d52)}}
  const parts=[];for(const[key,g]of Object.entries(k.B)){if(g.empty)continue;const[m,grp]=key.split('|');parts.push({geo:g.build(),mat:VM_MAT[m],grp:grp||''})}
- let sightO=null;if(k.glb){const r=glbParts(k.glb,[0,-.07,0],.665);if(r){parts.push(...r.parts);mz=r.mz;sightO=r.sight}}
+ let sightO=null;if(k.glb){const r=glbParts(k.glb.n,k.glb.g,k.glb.m);if(r){parts.push(...r.parts);mz=r.mz;sightO=r.sight}}
  return vmCache[key]={parts,mz,pos,rot,grip:k.grip,sightO}}
 /* 블렌더로 직접 모델링한 총(GLB): 기준점(GRIP·MUZZLE·SIGHT)으로 1인칭 좌표에 맞추고, 구운 AO·모서리 마모를 정점색으로 */
-const GLBM={};const GLB_MAT={alu:'steel',steel:'steel',poly:'poly',dark:'poly',lens:'lens',brass:'bright'};
+const GLBM={};const GLB_MAT={alu:'steel',steel:'steel',poly:'poly',dark:'poly',lens:'lens',brass:'bright',wood:'wood'};
+const GLBDEF={0:{n:'m4',u:'mdl/m4a1.json',g:[0,-.07,0],m:.665,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.02,-.3)}},
+ 1:{n:'ak',u:'mdl/ak47.json',g:[0,-.07,0],m:.675,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.025,-.31)}}};
 function loadGLB(name,url,after){if(!THREE.GLTFLoader)return;try{new THREE.GLTFLoader().load(url,g=>{g.scene.updateMatrixWorld(true);GLBM[name]=g.scene;try{after&&after()}catch(e){console.warn(e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
 function glbParts(name,gripTo,muzU){const sc=GLBM[name];if(!sc)return null;const P=n=>{const o=sc.getObjectByName(n);return o?new THREE.Vector3().setFromMatrixPosition(o.matrixWorld):null};const G=P('GRIP'),M=P('MUZZLE'),S=P('SIGHT');if(!G||!M)return null;
  const s=(muzU+gripTo[2])/(G.z-M.z),off=new THREE.Vector3(gripTo[0]-G.x*s,gripTo[1]-G.y*s,gripTo[2]-G.z*s),parts=[];
- sc.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.scale(s,s,s);g.translate(off.x,off.y,off.z);const mn=(o.material&&o.material.name)||'alu',bc=o.material&&o.material.color?o.material.color:new THREE.Color(.05,.05,.05);
+ sc.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.scale(s,s,s);g.translate(off.x,off.y,off.z);const mn=(o.material&&o.material.name)||'alu',bc=o.material&&o.material.color?o.material.color:new THREE.Color(.05,.05,.05);
   const n=g.attributes.position.count,ca=g.attributes.color,col=new Float32Array(n*3);for(let i=0;i<n;i++){let ao=1,wr=1;if(ca){const sz=ca.itemSize,arr=ca.array,dv=ca.normalized?(arr instanceof Uint8Array?255:arr instanceof Uint16Array?65535:1):1;ao=arr[i*sz]/dv;wr=arr[i*sz+1]/dv}
    const wear=Math.max(0,wr-ao);col[i*3]=bc.r*ao+wear*.16;col[i*3+1]=bc.g*ao+wear*.16;col[i*3+2]=bc.b*ao+wear*.17}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));if(!g.attributes.uv){const uv=new Float32Array(n*2);g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}if(g.index)g.toNonIndexed&&0;
-  parts.push({geo:g,mat:VM_MAT[GLB_MAT[mn]||'steel'],grp:/^MAG/.test(o.name)?'mag':''})});
+  parts.push({geo:g,mat:VM_MAT[GLB_MAT[mn.replace(/[.\d]+$/,'')]||'steel'],grp:/^MAG/.test(o.name)?'mag':''})});
  return {parts,mz:M.z*s+off.z,sight:S?S.y*s+off.y:null}}
-setTimeout(()=>loadGLB('m4','mdl/m4a1.json',()=>{for(const t of['b','r'])delete vmCache['0'+t];for(const k in solCache){const c=solCache[k];if(c&&c.arm)for(const a in c.arm)if(/^0/.test(a))delete c.arm[a]}try{makeIcons()}catch(e){}if(typeof me!=='undefined'&&me.wIdx===0&&vm)setVM(0)}),0);
+setTimeout(()=>{for(const wi in GLBDEF){const D=GLBDEF[wi];loadGLB(D.n,D.u,()=>{for(const t of['b','r'])delete vmCache[wi+t];for(const k in solCache){const c=solCache[k];if(c&&c.arm)delete c.arm[wi]}clearTimeout(window.__icT);window.__icT=setTimeout(()=>{try{makeIcons()}catch(e){}},300);if(typeof me!=='undefined'&&String(me.wIdx)===wi&&vm)setVM(+wi)})}},0);
 /* 추가 총기 전용 부품 — 실루엣이 확실히 달라지게 */
 function vmExtra(k,ex,mz){const L=-mz;
  if(ex==='scar'){ /* 각진 상부 리시버·접이식 개머리·긴 총열덮개 */
@@ -2178,10 +2183,10 @@ function onPeers(ch){
  const live=new Set(ch.peers.map(p=>p.peer));for(const[id,r]of remotes)if(!live.has(id)){scene.remove(r.mesh);remotes.delete(id)}
  elect();const h=remotes.get(hostPeer);if(!amHost&&h&&h.pres.g)adoptG(h.pres.g);
  if(MODE==='lobby')renderLobby()}
-function upsertRemote(p){const pr=p.presence;let r=remotes.get(p.peer);const team=pr.tm==='r'?'r':'b';const name=String(pr.nm).slice(0,12);
- if(!r){r={id:p.peer,peer:p.peer,name,team,pos:new V3(),tpos:new V3(),yaw:0,tyaw:0,pitch:0,cr:0,hp:100,alive:false,k:0,d:0,walk:0,mesh:makeSoldier(team,name),lastHit:-1,lastKb:-1,lastEv:-1,lastX:-1,fire:0,lastFire:-9,nadeMeshes:new Map(),inMatch:false,pres:{},init:false};scene.add(r.mesh);remotes.set(p.peer,r)}
+function upsertRemote(p){const pr=p.presence;let r=remotes.get(p.peer);const team=pr.tm==='r'?'r':'b';const name=String(pr.nm).slice(0,12);const cf=pr.cf===1;
+ if(!r){r={id:p.peer,peer:p.peer,name,team,pos:new V3(),tpos:new V3(),yaw:0,tyaw:0,pitch:0,cr:0,hp:100,alive:false,k:0,d:0,walk:0,cf,mesh:makeSoldier(team,name,0,cf),lastHit:-1,lastKb:-1,lastEv:-1,lastX:-1,fire:0,lastFire:-9,nadeMeshes:new Map(),inMatch:false,pres:{},init:false};scene.add(r.mesh);remotes.set(p.peer,r)}
  if(r.pres===pr)return;r.pres=pr;
- if(r.team!==team||r.name!==name){scene.remove(r.mesh);r.team=team;r.name=name;r.mesh=makeSoldier(team,name);scene.add(r.mesh)}
+ if(r.team!==team||r.name!==name||r.cf!==cf){scene.remove(r.mesh);r.team=team;r.name=name;r.cf=cf;r.mesh=makeSoldier(team,name,0,cf);scene.add(r.mesh)}
  const ps=Array.isArray(pr.p)?pr.p:[0,0,0];r.tpos.set(num(ps[0]),num(ps[1]),num(ps[2]));r.tyaw=num(pr.yw);r.pitch=num(pr.pt);r.cr=pr.cr===2?2:pr.cr?1:0;r.air=pr.og===0;r.rl=pr.rl===1;r.hp=num(pr.hp,100);r.k=num(pr.k);r.d=num(pr.d);r.a=num(pr.a);r.inMatch=pr.mt===G.mt&&!!G.mt;r.wp=num(pr.wp,0);r.pw=num(pr.pw,-1);r.seenT=now();
  const wasAlive=r.alive;r.alive=!!pr.al;if(r.alive&&!wasAlive){r.pos.copy(r.tpos);resetPose(r)}
  if(!r.init){r.init=true;r.pos.copy(r.tpos);r.fire=num(pr.f);r.lastHit=Math.max(-1,...(Array.isArray(pr.h)?pr.h.map(h=>num(h[0])):[-1]));r.lastKb=Array.isArray(pr.kb)?num(pr.kb[0]):-1;r.lastEv=Math.max(-1,...(Array.isArray(pr.e)?pr.e.map(h=>num(h[0])):[-1]));r.lastX=Math.max(-1,...(Array.isArray(pr.x)?pr.x.map(h=>num(h[0])):[-1]));r.lastCh=Math.max(-1,...(Array.isArray(pr.ch)?pr.ch.map(h=>num(h[0])):[-1]));return}
@@ -2211,7 +2216,7 @@ let mapMissing='';
 function adoptG(g){if(g&&MDS.includes(g.md))G.md=g.md;if(!g||typeof g!=='object')return;const t=now();const ph=['lobby','f','l','e','o'].includes(g.ph)?g.ph:'lobby';
  Object.assign(G,{ph,r:num(g.r),sb:num(g.sb),sr:num(g.sr),bm:num(g.bm),bs:num(g.bs)?1:0,bx:num(g.bx),bz:num(g.bz),map:mapIdx(g),tgt:clamp(num(g.tgt,5),1,9),mt:typeof g.mt==='string'?g.mt.slice(0,12):'',w:g.w==='r'?'r':g.w==='b'?'b':'',st:typeof g.st==='string'?g.st.slice(0,40):'',rs:clamp(Math.floor(num(g.rs)),0,7),endAt:t+num(g.rem),bombAt:t+num(g.brem)})}
 function send(force){if(!NR)return;const t=now();if(!force&&t-lastSend<45)return;lastSend=t;
- const p={nm:me.name,tm:me.team,mt:G.mt,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],yw:r2(me.yaw),pt:r2(me.pitch),cr:me.cr,og:me.onG?1:0,rl:me.reloadT>0?1:0,hp:Math.max(0,Math.round(me.hp)),al:me.alive?1:0,wp:me.wIdx,pw:me.prim,f:me.fire,k:me.k,d:me.d,a:me.a||0,h:myHits,kb:me.kb,e:myEvents,x:myExpl,n:nades.map(n=>[n.id,NT.indexOf(n.type),r2(n.pos.x),r2(n.pos.y),r2(n.pos.z)]).slice(0,4),dr:myDropList,pk:myPickups,ch:myChat};
+ const p={nm:me.name,tm:me.team,cf:LS.fem?1:0,mt:G.mt,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],yw:r2(me.yaw),pt:r2(me.pitch),cr:me.cr,og:me.onG?1:0,rl:me.reloadT>0?1:0,hp:Math.max(0,Math.round(me.hp)),al:me.alive?1:0,wp:me.wIdx,pw:me.prim,f:me.fire,k:me.k,d:me.d,a:me.a||0,h:myHits,kb:me.kb,e:myEvents,x:myExpl,n:nades.map(n=>[n.id,NT.indexOf(n.type),r2(n.pos.x),r2(n.pos.y),r2(n.pos.z)]).slice(0,4),dr:myDropList,pk:myPickups,ch:myChat};
  if(amHost)p.g={ph:G.ph,r:G.r,sb:G.sb,sr:G.sr,bm:G.bm,bs:G.bs,bx:r2(G.bx),bz:r2(G.bz),md:G.md,map:G.map,mid:MAPS[G.map]&&MAPS[G.map].id||'',tgt:G.tgt,mt:G.mt,w:G.w,st:G.st,rs:G.rs,rem:Math.max(0,Math.round(G.endAt-t)),brem:Math.max(0,Math.round(G.bombAt-t))};else p.g=null;
  NR.presence(p).catch(()=>{})}
 function updateRemotes(dt){for(const r of remotes.values()){const show=r.inMatch&&MODE==='game';r.mesh.visible=show;if(!show)continue;
@@ -2302,7 +2307,7 @@ function showResult(){recordMatch();if(document.pointerLockElement)document.exit
 
 /* ================= 메뉴 배경 ================= */
 let preview=[];
-function setupPreview(){for(const p of preview)scene.remove(p);preview=[];const a=makeSoldier('b','',0),b=makeSoldier('r','',1);a.position.set(7.4,0,-.75);b.position.set(7.4,0,.75);a.rotation.y=-Math.PI/2+.35;b.rotation.y=-Math.PI/2-.25;a.userData.arm.rotation.x=-.15;b.userData.arm.rotation.x=-.1;a.userData.tag.visible=b.userData.tag.visible=false;scene.add(a,b);preview=[a,b]}
+function setupPreview(){for(const p of preview)scene.remove(p);preview=[];const a=makeSoldier('b','',0,!!LS.fem),b=makeSoldier('r','',1,true);a.position.set(7.4,0,-.75);b.position.set(7.4,0,.75);a.rotation.y=-Math.PI/2+.35;b.rotation.y=-Math.PI/2-.25;a.userData.arm.rotation.x=-.15;b.userData.arm.rotation.x=-.1;a.userData.tag.visible=b.userData.tag.visible=false;scene.add(a,b);preview=[a,b]}
 const ICONS={};
 function makeIcons(){let r2_;try{r2_=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});}catch(e){return}r2_.setSize(240,90,false);r2_.setClearColor(0,0);const wm=new THREE.MeshBasicMaterial({color:0xffffff});
  for(let wi=0;wi<W.length;wi++){if(wi===12||wi===13)continue;const d=vmGeo(wi,'b');const sc=new THREE.Scene();const g=new THREE.Group();for(const p of d.parts){if(p.mat===VM_MAT.glove||p.mat===VM_MAT.sleeve||p.mat===VM_MAT.decal)continue;g.add(new THREE.Mesh(p.geo,wm))}sc.add(g);
