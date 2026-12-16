@@ -1397,7 +1397,9 @@ k.grp('mag');  k.P('amber',[[-.16,.04],[.2,.04],[.21,.068],[-.16,.068]],.054,0xf
 /* 블렌더로 직접 모델링한 총(GLB): 기준점(GRIP·MUZZLE·SIGHT)으로 1인칭 좌표에 맞추고, 구운 AO·모서리 마모를 정점색으로 */
 const GLBM={};const GLB_MAT={alu:'steel',steel:'steel',poly:'poly',dark:'poly',lens:'lens',brass:'bright',wood:'wood'};
 const GLBDEF={0:{n:'m4',u:'mdl/m4a1.json',g:[0,-.07,0],m:.665,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.02,-.3)}},
- 1:{n:'ak',u:'mdl/ak47.json',g:[0,-.07,0],m:.675,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.025,-.31)}}};
+ 1:{n:'ak',u:'mdl/ak47.json',g:[0,-.07,0],m:.675,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.025,-.31)}},
+ 6:{n:'awm',u:'mdl/awm.json',g:[0,-.08,.01],m:.69,pos:[.15,-.185,-.45],h:(k,t)=>{gripHand(k,t,0,-.08,.01);foreHand(k,t,0,-.05,-.3)}},
+ 8:{n:'de',u:'mdl/de.json',g:[-.022,-.065,.02],m:.18,pos:[.12,-.13,-.31],rot:[.02,.08,0],h:(k,t)=>{gripHand(k,t,-.022,-.065,.02);foreHand(k,t,-.03,-.085,.02)}}};
 function loadGLB(name,url,after){if(!THREE.GLTFLoader)return;try{new THREE.GLTFLoader().load(url,g=>{g.scene.updateMatrixWorld(true);GLBM[name]=g.scene;try{after&&after()}catch(e){console.warn(e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
 function glbParts(name,gripTo,muzU){const sc=GLBM[name];if(!sc)return null;const P=n=>{const o=sc.getObjectByName(n);return o?new THREE.Vector3().setFromMatrixPosition(o.matrixWorld):null};const G=P('GRIP'),M=P('MUZZLE'),S=P('SIGHT');if(!G||!M)return null;
  const s=(muzU+gripTo[2])/(G.z-M.z),off=new THREE.Vector3(gripTo[0]-G.x*s,gripTo[1]-G.y*s,gripTo[2]-G.z*s),parts=[];
