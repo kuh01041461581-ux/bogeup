@@ -1389,7 +1389,7 @@ k.grp('mag');  k.P('amber',[[-.16,.04],[.2,.04],[.21,.068],[-.16,.068]],.054,0xf
    if(fl){for(let r=0;r<3;r++)for(let i=0;i<10;i++){const a=i/10*TAU+r*.3;k.Yc('steel',.0045,.004,Math.cos(a)*.0352,-.03+r*.025,Math.sin(a)*.0352,0x0a0a0a,{seg:8})}}else for(let i=0;i<6;i++){const a=i/6*TAU;k.Yc('steel',.004,.003,Math.cos(a)*.022,.0655,Math.sin(a)*.022,0x0a0a0a,{seg:6})}}
   gripHand(k,team,0,-.05,.06);pos=[.14,-.15,-.36];rot=[-.3,0,0]}
  else{k.RB('poly',.16,.08,.11,0,0,0,0x9a8f62,{r:.008});k.RB('poly',.05,.03,.04,0,.05,0,0x222222,{r:.004});gripHand(k,team,.06,-.04,.04);pos=[.18,-.21,-.38]}
- if(W0.ex){VREMAP=null;mz=vmExtra(k,W0.ex,mz)}VREMAP=null;
+ if(W0.ex&&!k.glb){VREMAP=null;mz=vmExtra(k,W0.ex,mz)}VREMAP=null;
  if(k.grip&&![0,1,6,8].includes(wi)&&W[wi]&&!['KN','GR'].includes(W[wi].c)){const gy=k.grip[1],gu=-k.grip[2],ty=gy+.093,tu=gu+.085,hw=W[wi].c==='PT'?.03:.04;let mx=1;
   /* 왼쪽(-x)을 향한 평평한 면 중 각인 자리를 덮는 가장 바깥 면을 찾음 */
   for(const[key,gb]of Object.entries(k.B)){const m=key.split('|')[0];if(['glove','sleeve','decal','lens','amber'].includes(m))continue;const P=gb.P,N=gb.N;for(let i=0;i<P.length;i+=9){if(N[i]>-.95||N[i+3]>-.95||N[i+6]>-.95)continue;
@@ -1414,6 +1414,10 @@ const GLBDEF={0:{n:'m4',u:'mdl/m4a1.json',g:[0,-.07,0],m:.665,h:(k,t)=>{gripHand
  15:{n:'scar',u:'mdl/scar.json',g:[0,-.07,0],m:.695,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.02,-.3)}},
  16:{n:'g36',u:'mdl/g36.json',g:[0,-.07,0],m:.665,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.02,-.3)}},
  17:{n:'ump',u:'mdl/ump.json',g:[0,-.072,0],m:.48,h:(k,t)=>{gripHand(k,t,0,-.072,0);foreHand(k,t,0,-.034,-.28)}},
+ 5:{n:'spas',u:'mdl/spas.json',g:[0,-.072,0],m:.62,h:(k,t)=>{gripHand(k,t,0,-.072,0);foreHand(k,t,0,-.045,-.32)}},
+ 18:{n:'mp7',u:'mdl/mp7.json',g:[0,-.072,0],m:.3,pos:[.15,-.165,-.44],h:(k,t)=>{gripHand(k,t,0,-.072,0);foreHand(k,t,0,-.07,-.16)}},
+ 28:{n:'hk416',u:'mdl/hk416.json',g:[0,-.07,0],m:.665,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.02,-.3)}},
+ 29:{n:'m16',u:'mdl/m16.json',g:[0,-.07,0],m:.85,h:(k,t)=>{gripHand(k,t,0,-.07,0);foreHand(k,t,0,-.02,-.32)}},
  8:{n:'de',u:'mdl/de.json',g:[-.022,-.065,.02],m:.18,pos:[.12,-.13,-.31],rot:[.02,.08,0],h:(k,t)=>{gripHand(k,t,-.022,-.065,.02);foreHand(k,t,-.03,-.085,.02)}}};
 function loadGLB(name,url,after){if(!THREE.GLTFLoader)return;try{new THREE.GLTFLoader().load(url,g=>{g.scene.updateMatrixWorld(true);GLBM[name]=g.scene;try{after&&after()}catch(e){console.warn(e)}},undefined,e=>console.warn('glb',e))}catch(e){}}
 function glbParts(name,gripTo,muzU){const sc=GLBM[name];if(!sc)return null;const P=n=>{const o=sc.getObjectByName(n);return o?new THREE.Vector3().setFromMatrixPosition(o.matrixWorld):null};const G=P('GRIP'),M=P('MUZZLE'),S=P('SIGHT');if(!G||!M)return null;
@@ -1867,7 +1871,7 @@ function setVM(wi){if(vm){vmScene.remove(vm);vm=null}if(wi===null||wi===undefine
   vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;o.geometry.computeBoundingBox();const bx=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bx.min.x<-.12)return;const P=o.geometry.attributes.position;
    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028)continue;
     if(v.z>fz0&&v.z<fz1&&v.y>fy2&&Math.abs(v.x)<.0035){fy2=v.y;fz2=v.z}if(v.z>fz0&&v.z<fz1&&v.y>fy){fy=v.y;fz=v.z}if(v.z>rz0&&v.z<rz1&&v.y>ry){ry=v.y;rz=v.z}if(v.z>-.2&&v.z<.16&&v.y>oy)oy=v.y}});
-  const ud2=vm.userData;{let x0=9,x1=-9;vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028||v.z<=fz0||v.z>=fz1||v.y<fy-.005)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x)}});ud2.sightX=x0<x1?(x0+x1)/2:0}const OPT=w.zoom1||/^(M4A1|P90|HK416|M16A4)$/.test(w.n||'');
+  const ud2=vm.userData;{let x0=9,x1=-9;vm.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)>.028||v.z<=fz0||v.z>=fz1||v.y<fy-.005)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x)}});ud2.sightX=x0<x1?(x0+x1)/2:0}const OPT=w.zoom1||/^(M4A1|P90|HK416|M16A4|MP7)$/.test(w.n||'');
   if(OPT){const dd=vmCache[wi+me.team];ud2.adsA=0;ud2.sightY=dd&&dd.sightO!=null?dd.sightO:oy-.022;ud2.adsZ=-.3;ud2.cutD=.62;ud2.rearD=0;ud2.sMode=3}
   else if(fy>-1&&ry>-1&&rz>fz){/* 고증: 가늠쇠 끝(탄착점)을 화면 정중앙에, 시선은 총열과 평행. 눈~가늠쇠 사이 가림은 가늠자 모양(구멍/홈)으로 잘라냄 */
    ud2.noPost=fy2<=-1||w.c==='SG';if(fy2>-1){fy=fy2;fz=fz2}ud2.adsA=0;ud2.sightY=fy-.0012;const rd=pt?.42:.32;ud2.adsZ=-rd-rz;const fd=-(ud2.adsZ+fz);ud2.cutD=Math.max(rd+.02,fd-.03);ud2.rearD=rd-.035;ud2.sMode=(pt||/AK|드라구노프|M870|SPAS|AA-12|PKM|USP|Glock|Desert/.test(w.n||''))?2:1}else{ud2.adsA=0;ud2.sightY=.08;ud2.adsZ=-.3}vm.position.copy(p);vm.rotation.copy(r)}}
