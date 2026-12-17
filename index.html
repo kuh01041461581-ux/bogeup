@@ -536,7 +536,7 @@ const WB=i=>W[i]&&W[i].base!==undefined?W[i].base:i;
 const wi8=w=>w.n==='Desert Eagle';
 /* 반동 패턴: 고정된 패턴(연습하면 제어 가능) — 초반 수직 상승 후 좌우로 휨 */
 const RP={28:{up:.021,climb:8,amp:.007,fq:.6,bias:.5},29:{up:.024,climb:7,amp:.006,fq:.55,bias:.3},30:{up:.026,climb:9,amp:.011,fq:.75,bias:-.4},31:{up:.017,climb:10,amp:.008,fq:1.0,bias:.2},0:{up:.02,climb:8,amp:.007,fq:.62,bias:.6},1:{up:.0354,climb:9,amp:.016,fq:.45,bias:-.3},2:{up:.0183,climb:6,amp:.0065,fq:.8,bias:.45},3:{up:.0225,climb:8,amp:.009,fq:.7,bias:-.4},9:{up:.0186,climb:4,amp:.009,fq:1.1,bias:.2},27:{up:.022,climb:8,amp:.008,fq:.6,bias:.4},15:{up:.0253,climb:8,amp:.009,fq:.55,bias:-.5},24:{up:.0316,climb:12,amp:.014,fq:.4,bias:.4},25:{up:.03,climb:12,amp:.016,fq:.35,bias:-.4},16:{up:.017,climb:9,amp:.006,fq:.7,bias:.3},17:{up:.017,climb:6,amp:.007,fq:.6,bias:-.3},18:{up:.0158,climb:9,amp:.006,fq:.9,bias:.5}};
-for(const k in RP){const p=RP[k],n=W[k].mag;p.v=[];p.h=[];for(let i=0;i<n;i++){p.v.push((i<p.climb?p.up*(1+i*.07):p.up*.3)*.78);p.h.push((i<p.climb?p.bias*p.up*.18:p.amp*Math.sin((i-p.climb)*p.fq+.4)+p.bias*p.up*.22)*.75)}W[k].pat=p}
+for(const k in RP){const p=RP[k],n=W[k].mag;p.v=[];p.h=[];for(let i=0;i<n;i++){p.v.push((i<p.climb?p.up*(1+i*.06):p.up*.3)*.55);p.h.push((i<p.climb?p.bias*p.up*.18:p.amp*Math.sin((i-p.climb)*p.fq+.4)+p.bias*p.up*.22)*.55)}W[k].pat=p}
 const KNIFE=10,NADE={frag:11,flash:12,smoke:13},NT=['frag','flash','smoke'],BOMBW=14;
 const CATS=[['AR','돌격소총 AR',[0,1,15,16,27,28,29,30]],['SMG','기관단총 SMG',[2,3,17,18,31]],['SG','샷건',[4,5,19]],['SR','저격총 SR',[6,7,20,32,22,23,26]],['MG','기관총 MG',[24,25]]],SECS=[8,9,21,33,34,35,36];
 const wname=i=>i===BOMBW?'C4':i==='self'?'자폭':(W[i]?W[i].n:'');
@@ -1976,8 +1976,8 @@ function tryFire(){
   if(h.ent){dealDamage(h.ent,dmgFor(w,h.part,h.t),myId(),me.wIdx,h.part==='h');hitAny=true;if(h.part==='h')headAny=true;h.ent.hitT=now();if(h.ent.isTarget){spark(h.point);if(!h.ent.alive)killAny=true}else spawnBlood(h.point);if(h.ent.isBot&&!h.ent.alive)killAny=true}
   else if(h.n){spark(h.point);decal(h.point,h.n);{const pp=h.point.clone().addScaledVector(h.n,.06);sprite(pp,0x9c968c,.22,.55,false,2.2,.25,.55);for(let q=0;q<3;q++)sprite(pp.clone().add(new V3(rnd(-.05,.05),rnd(0,.06),rnd(-.05,.05))).addScaledVector(h.n,.05*q),0x55524c,.04,.3,false,.1,rnd(.6,1.4),1)}if(!impT||now()-impT>60){impT=now();play('imp',h.point,.45)}}}
  if(hitAny){flashHit(killAny,headAny);if(killAny)window.__lastHead=headAny;play(headAny?'hs':'hitb',null,headAny?.9:.7);if(headAny)showHS(killAny)}
- {const st=(SCP()?.4:me.scope?.82:1)*(me.cr===2?.5:me.cr?.72:1)*(moving?(walking?.88:1.12):1);let kv,kh;if(w.pat){const n=Math.floor(me.spray||0);kv=w.pat.v[Math.min(n,w.pat.v.length-1)];kh=w.pat.h[Math.min(n,w.pat.h.length-1)]+rnd(-1,1)*w.pat.up*.08}else{kv=w.rk;kh=rnd(-1,1)*w.rk*.3}
- kv*=st;kh*=st;me.pendV=(me.pendV||0)+kv;me.pendH=(me.pendH||0)+kh;me.spray=(me.spray||0)+1;me.lastShot=now();punch.x+=kv*.45;punch.z+=rnd(-1,1)*kv*.25;shake=Math.max(shake,w.c==='SR'||w.c==='SG'||wi8(w)?.1:.018)}
+ {const st=(SCP()?.4:me.scope?.82:1)*(me.cr===2?.5:me.cr?.72:1)*(moving?(walking?.88:1.12):1);let kv,kh;if(w.pat){const n=Math.floor(me.spray||0);kv=w.pat.v[Math.min(n,w.pat.v.length-1)];kh=w.pat.h[Math.min(n,w.pat.h.length-1)]+rnd(-1,1)*w.pat.up*.08}else{kv=w.rk*.5;kh=rnd(-1,1)*w.rk*.12}
+ kv*=st;kh*=st;me.pendV=(me.pendV||0)+kv;me.pendH=(me.pendH||0)+kh;me.spray=(me.spray||0)+1;me.lastShot=now();punch.x+=kv*.22;punch.z+=rnd(-1,1)*kv*.12;shake=Math.max(shake,w.c==='SR'||w.c==='SG'||wi8(w)?.06:.008)}
  vmKick=w.pat?.8+Math.min(me.spray,8)*.03:1.3;if(vm&&w.c!=='SR')vm.userData.flash.visible=true;flashOff=.05;vmLight.intensity=w.c==='SR'?1.5:2.4;muzzleLight(_pv.copy(o).addScaledVector(base,.9),1.6);playGun(me.wIdx,null,1);
  if(w.scope&&w.bolt){if(me.scope&&LS.reScope!==0)me.reScope={l:me.scope,w:me.wIdx,t:now()+w.iv*1000*.82};me.scope=0}
  if(w.bolt||/870|SPAS/.test(w.n))setTimeout(ejectShell,w.bolt?450:300);else ejectShell();
@@ -2111,8 +2111,8 @@ function updateMe(dt){
  me.cool-=dt;me.switchT-=dt;{const idle=now()-(me.lastShot||0);if(idle>W[me.wIdx].iv*1000*1.1+30)me.spray=Math.max(0,(me.spray||0)-dt*45)}me.flashT=Math.max(0,me.flashT-dt);
  if(me.reloadT>0){me.reloadT-=dt;if(me.reloadT<=0)finishReload()}
  {if(me.reScope){const r=me.reScope;const a=me.ammo[me.wIdx];if(!me.alive||me.wIdx!==r.w||me.reloadT>0||me.switchT>0||!a||a.mag<=0)me.reScope=null;else if(now()>=r.t){me.scope=r.l;me.reScope=null;play('click',null,.25)}}}
- {if(me.pendV||me.pendH){const k=Math.min(1,dt/.045),dv=(me.pendV||0)*k,dh=(me.pendH||0)*k;me.pendV-=dv;me.pendH-=dh;if(Math.abs(me.pendV)<1e-5)me.pendV=0;if(Math.abs(me.pendH)<1e-5)me.pendH=0;me.pitch=clamp(me.pitch+dv,-1.5,1.5);me.yaw-=dh;me.kick+=dv;me.kickY=(me.kickY||0)-dh}}
- {const idle=now()-(me.lastShot||0)>(W[me.wIdx].iv||.1)*1000+10;const rate=idle?16:.9;const kr=Math.min(me.kick,me.kick*dt*rate*2+dt*.01);me.pitch-=kr;me.kick-=kr;const ky=me.kickY||0;const yr=ky*Math.min(1,dt*rate*1.6);me.yaw-=yr;me.kickY=ky-yr}
+ {if(me.pendV||me.pendH){const k=Math.min(1,dt/.06),dv=(me.pendV||0)*k,dh=(me.pendH||0)*k;me.pendV-=dv;me.pendH-=dh;if(Math.abs(me.pendV)<1e-5)me.pendV=0;if(Math.abs(me.pendH)<1e-5)me.pendH=0;me.pitch=clamp(me.pitch+dv,-1.5,1.5);me.yaw-=dh;me.kick+=dv;me.kickY=(me.kickY||0)-dh}}
+ {/* 반동으로 올라간 조준점은 자동으로 되돌리지 않음(직접 마우스로 제어) */const idle=now()-(me.lastShot||0)>(W[me.wIdx].iv||.1)*1000+10;if(idle){me.kick=0;me.kickY=0}}
  // 설치/해체
  const busy=handleBomb(dt,frozen);
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
