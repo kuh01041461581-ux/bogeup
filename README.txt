@@ -4,8 +4,9 @@
 예) GitHub Pages: 새 공개 저장소에 이 파일들을 올림 → Settings → Pages → Branch: main / (root) → Save
    몇 분 뒤 https://<아이디>.github.io/<저장소이름>/ 주소로 접속
 
-멀티플레이: 같은 주소로 접속 → 같은 방 코드 입력. 공개 중계 서버로 서로를 찾은 뒤 직접(P2P) 연결합니다.
-회사 방화벽이 WebRTC를 막으면 연결이 안 될 수 있습니다(같은 사내망끼리는 대부분 됩니다).
+멀티플레이: 같은 주소로 접속 → 연결 방식 '바로 대전 — 서버 연결' → 같은 방 코드 입력 후 입장.
+Supabase 실시간 서버(웹소켓 443)로 서로를 찾고, 직접 연결이 되는 사람끼리는 자동으로 P2P로 붙어 지연이 줄어듭니다.
+직접 연결이 막히면 서버가 중계합니다(무료 한도: 초당 100메시지·월 200만 메시지).
 주의: index.html을 더블클릭해서 파일로 열면 사운드 등이 막히므로 꼭 웹 주소로 여세요.
 
-모델: "Low Poly Modern Soldier" by erik90mx (CC0, OpenGameArt) / 3D 엔진 three.js (MIT) / P2P: Trystero (MIT)
+모델: "Low Poly Modern Soldier" by erik90mx (CC0, OpenGameArt) / 3D 엔진 three.js (MIT) / P2P: Trystero (MIT) / 서버: supabase-js (MIT)
