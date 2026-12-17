@@ -1965,7 +1965,7 @@ function tryFire(){
  if(w.c==='KN'){knife(false);return}if(w.c==='GR'){if(!me.trig&&me.nades[me.nadeSel]){me.nadeAim=true;flashHint('조준 중 — 손을 떼면 던짐 · 우클릭: '+(me.nadeShort?'짧게':'멀리'))}return}
  const a=me.ammo[me.wIdx];if(!a)return;if(a.mag<=0){if(!me.trig)play('click');startReload();return}
  a.mag--;me.cool=w.iv;me.fire++;if(w.c!=='SG'||Math.random()<.6)setTimeout(()=>play('shell',null,.32),280+Math.random()*160);if(NETMODE==='range'){RG.shots++;a.res=Math.max(a.res,w.res)}xhK=Math.min(16,xhK+(w.c==='SG'||w.c==='SR'?12:w.auto?4:7));
- const moving=Math.hypot(me.vel.x,me.vel.z)>1,walking=moving&&(keys.ShiftLeft||keys.ShiftRight||me.cr);const tap=now()-(me.lastShot||0)>230;if(tap)me.spray=0;const bloom=(w.ac||0)*Math.min(me.spray||0,12);let sp=w.sp*(tap&&!w.pel?.45:1)+bloom*(me.fmode===1?.7:1)+(moving?w.ms*(walking?.35:1):0)+(me.onG?0:.08);if(me.cr===2)sp*=w.c==='MG'?.3:.5;else if(me.cr)sp*=w.c==='MG'?.5:.7;
+ const vsp=Math.hypot(me.vel.x,me.vel.z),mvf=clamp((vsp-.9)/3.6,0,1),moving=vsp>1,walking=moving&&(keys.ShiftLeft||keys.ShiftRight||me.cr);const tap=now()-(me.lastShot||0)>230;if(tap)me.spray=0;const bloom=(w.ac||0)*Math.min(me.spray||0,12);let sp=w.sp*(tap&&!w.pel?.22:1)+bloom*(me.fmode===1?.7:1)+w.ms*(walking?Math.min(mvf,.35):mvf)+(me.onG?0:.12);if(me.cr===2)sp*=w.c==='MG'?.3:.5;else if(me.cr)sp*=w.c==='MG'?.5:.7;
  if(me.scope&&!w.scope)sp*=w.ascope?.3:w.zoom1?.5:.68;
  if(w.scope)sp=me.scope?(moving?w.ms*.6:.0005)+(me.onG?0:.1):w.sp+(moving?w.ms:0);
  const o=cam.position.clone(),base=fwd();const right=new V3(Math.cos(me.yaw),0,-Math.sin(me.yaw)),up=new V3().crossVectors(right,base).normalize();
@@ -2120,7 +2120,7 @@ function updateMe(dt){
  let spd=w.spd||5.5;if(me.cr===2)spd*=.26;else if(me.cr)spd*=.45;else if(keys.ShiftLeft||keys.ShiftRight)spd*=.52;if(me.scope)spd*=W[me.wIdx]&&(W[me.wIdx].zoom1||W[me.wIdx].ascope)?.75:W[me.wIdx]&&!W[me.wIdx].scope?.82:.55;
  if(frozen||busy){f=0;s=0}
  const fx_=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),rx=Math.cos(me.yaw),rz=-Math.sin(me.yaw);let mx=fx_*f+rx*s,mz=fz*f+rz*s;const l=Math.hypot(mx,mz);if(l>0){mx/=l;mz/=l}
- const acc=me.onG?14:2.5;me.vel.x=lerp(me.vel.x,mx*spd,1-Math.exp(-acc*dt));me.vel.z=lerp(me.vel.z,mz*spd,1-Math.exp(-acc*dt));
+ const acc=me.onG?(l>0?20:26):2.5;me.vel.x=lerp(me.vel.x,mx*spd,1-Math.exp(-acc*dt));me.vel.z=lerp(me.vel.z,mz*spd,1-Math.exp(-acc*dt));
  if(keys.Space&&me.onG&&!frozen&&!busy&&!me.prone){me.vel.y=7.2;me.onG=false}
  me.vel.y-=20*dt;const was=me.onG;me.onG=moveCollide(me.pos,me.vel,dt,.35,me.cr===2?.6:me.cr?1.3:1.8);if(!was&&me.onG){me.landT=now()}if(!was&&me.onG&&me.vel.y===0)play('step',null,.5);
  const sp=Math.hypot(me.vel.x,me.vel.z);if(me.onG&&sp>3.2&&!keys.ShiftLeft&&!me.cr){me.stepT-=dt;if(me.stepT<=0){me.stepT=.36;play('step',null,.35)}}
