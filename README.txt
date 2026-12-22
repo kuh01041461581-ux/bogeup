@@ -10,3 +10,6 @@ Supabase 실시간 서버(웹소켓 443)로 서로를 찾고, 직접 연결이 �
 주의: index.html을 더블클릭해서 파일로 열면 사운드 등이 막히므로 꼭 웹 주소로 여세요.
 
 모델: "Low Poly Modern Soldier" by erik90mx (CC0, OpenGameArt) / 3D 엔진 three.js (MIT) / P2P: Trystero (MIT) / 서버: supabase-js (MIT)
+
+캐릭터 인체: MakeHuman 기본 메시·타깃 (CC0) — 옷·장비·총기는 자체 제작(Blender)
+총성: The Free Firearm Sound Library (CC0) 가공
