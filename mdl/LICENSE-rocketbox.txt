@@ -19,3 +19,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----
+Emote motions (mdl/emo.json): Microsoft Rocketbox animations (MIT, above); CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, free for all uses, funded by NSF EIA-0196217); others are original.
+Dance music (snd/dance.mp3), all CC0 via OpenGameArt: "Funky House" (Of Far Different Nature), "Bright Melodic Skippy EDM", "Funky Disco Beats to Boogie-Slash-Woogie to", "Synthwave House".
+Casing sounds (snd/cas*.mp3, hull.mp3): BigSoundBank, Joseph Sardin (CC0).
