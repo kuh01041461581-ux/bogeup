@@ -707,7 +707,7 @@ const ROUND_MS=120000,FREEZE_MS=3500,BOMB_MS=40000,END_MS=4500,PLANT_S=3,DEFUSE_
 
 /* ================= 렌더러 ================= */
 const canvas=$('gl');
-const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',stencil:false});
+const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',stencil:true});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
 R.info.autoReset=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;R.autoClear=false;
 const scene=new THREE.Scene();const lin=h=>new THREE.Color(h).convertSRGBToLinear();
@@ -1355,6 +1355,13 @@ const VMBEND={L:[.42,.12],R:[.20,.0],P:[.12,.25]};function vmArmGeo(sd,team,m,be
  if(bend){const W0=new V3(...(AJ||VMARM).J['W'+sd]),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(bend[0],bend[1],bend[2]||0,'YXZ')),h=sd==='R'?14:11,P=g.attributes.position,N=g.attributes.normal,I=g.attributes.skinIndex,S=g.attributes.skinWeight,p=new V3(),n=new V3(),id=new THREE.Quaternion(),qq=new THREE.Quaternion();
   for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<3;k++)if(I.array[i*4+k]===h)w+=S.array[i*4+k];w=1-w;if(w<=0)continue;qq.copy(id).slerp(q,w);p.fromBufferAttribute(P,i).sub(W0).applyQuaternion(qq).add(W0);P.setXYZ(i,p.x,p.y,p.z);n.fromBufferAttribute(N,i).applyQuaternion(qq);N.setXYZ(i,n.x,n.y,n.z)}}
  g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');g.applyMatrix4(m);return g}
+/* 캐릭터 그림자: 몸 모양을 해 방향으로 바닥에 눌러 그림(겹쳐도 한 번만 어두워지게 스텐실) */
+const SHL={value:new THREE.Vector2(.65,.42)};function shMat(sk){return new THREE.ShaderMaterial({skinning:sk,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilZPass:THREE.ReplaceStencilOp,uniforms:{uL:SHL,uG:{value:0},uA:{value:0}},
+ vertexShader:'#include <common>\n#include <skinning_pars_vertex>\nuniform vec2 uL;uniform float uG;varying float vH;void main(){\n#include <skinbase_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 w=modelMatrix*vec4(transformed,1.);vH=max(0.,w.y-uG);w.xz-=uL*vH;w.y=uG;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform float uA;varying float vH;void main(){gl_FragColor=vec4(.02,.02,.05,uA*(1.-.4*min(1.,vH/1.9)));}'})}
+function shUpd(ud,e){const o=ud.op;if(!o||!o.skin||!GQ_HI)return;if(!o.sh){const m=new THREE.SkinnedMesh(opBody(o.key,'bl'),shMat(true)),g=new THREE.Mesh(ud.am.geometry,shMat(false));m.frustumCulled=g.frustumCulled=false;m.renderOrder=g.renderOrder=2;ud.body.add(m);m.bind(o.skin.skeleton,new THREE.Matrix4());ud.arm.add(g);o.sh=m;o.shg=g;g.material.uniforms.uG=m.material.uniforms.uG;g.material.uniforms.uA=m.material.uniforms.uA;o.shA=0;o.shT=0}
+ const p=e.mesh.position,d=cam.position.distanceTo(p),t=now(),U=o.sh.material.uniforms;if(t>o.shT&&d<42){o.shT=t+160+Math.random()*80;const S=new V3().copy(sun.position).normalize(),a=new V3(p.x,p.y+1.1,p.z);SHL.value.set(S.x/S.y,S.z/S.y);let lit=1;try{lit=rayMap(a,S,40).t>=39?1:0}catch(x){}o.shB=lit;const g=Math.min(p.y+.02,groundH(p.x,p.z)+.02);o.shG=p.y-g>2.2||p.y-g<.35?g:p.y+.02}
+ o.shA+=((o.shB||0)*Math.min(.52,sun.intensity*.42)*clamp((42-d)/8,0,1)-o.shA)*.18;U.uA.value=o.shA;U.uG.value=o.shG||p.y+.02;const v=o.shA>.02&&e.mesh.visible;o.sh.visible=o.shg.visible=v;if(v)o.shg.geometry=ud.am.geometry;o.shg.visible=v&&ud.am.visible}
 const blobGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),blobMat=new THREE.MeshBasicMaterial({map:soft,color:0x000000,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
 function makeSoldier(team,name,wi=0,fem){const ch=typeof fem==='string'?fem:typeof fem==='number'?(OPCH[fem]||OPCH[0])[0]:fem===undefined?chOfName(name):fem?'f':'m';fem=!!OPCH[chIdx(ch)][2];const c=solGeo(team),root=new THREE.Group(),body=new THREE.Group();root.add(body);const M=g=>{const m=new THREE.Mesh(g,CHMAT);m.receiveShadow=true;return m};const mm={};
  /* 관절: 골반(body) → 허리(spine) → 가슴 → 목/머리·어깨(팔+총) / 골반 → 고관절 → 무릎 → 발목 */
@@ -1399,7 +1406,7 @@ function poseSoldier(e,dt,mv,air){const ud=e.mesh.userData,t=now(),k=Math.min(1,
  ud.neck.rotation.set(lerp(pit*.28,.6+pit*.2,pb),-ud.spine.rotation.y*.7,0);ud.head.rotation.set(lerp(pit*.24-c*.05,.6+pit*.15,pb)+flF*(e.hitH?.62:.26),Math.sin(t/1000*.37+ud.ph)*.04*(1-k),-flS*(e.hitH?.5:.2));
  /* 사격 반동: 어깨가 뒤로 밀리고 가슴이 살짝 젖혀짐, 피격 시 몸통 비틀림 */
  ud.shoulder.rotation.set(-fireK*.06,0,0);ud.spine.rotation.x=-fireK*.035+flF*.12;ud.spine.rotation.y+=fl*.26*((e.hitS||.5)>0?1:-1);
- ud.blob.visible=true;ud.blob.scale.set(.95+c*.25+pb*.15,1,.95+c*.25+pb*1.3)}
+ shUpd(ud,e);const bl_=ud.op&&GQ_HI&&ud.op.shA>.1?.72:1;ud.blob.visible=true;ud.blob.scale.set((.95+c*.25+pb*.15)*bl_,1,(.95+c*.25+pb*1.3)*bl_)}
 function deathAnim(e,dt){const ud=e.mesh.userData;if(!e.deadT){deathKick(e);e.mesh.rotation.order='YXZ';e.dp=e.mesh.position.clone()}e.deadT=(e.deadT||0)+dt;if(!e.fallDir)e.fallDir=Math.random()<.5?1:-1;const a=e.deadT,E=x=>1-Math.exp(-dt*x),fast=e.kh||(e.kl||0)>1.2;
  const kneelK=clamp(a/(fast?.12:.22),0,1);ud.body.position.y=lerp(ud.body.position.y,KNEEL.y*.8*kneelK,E(14));
  for(let i=0;i<2;i++){ud.hips[i].rotation.x=lerp(ud.hips[i].rotation.x,i?.9:.45,E(10));ud.knees[i].rotation.x=lerp(ud.knees[i].rotation.x,i?-1.5:-.8,E(10))}
@@ -1408,7 +1415,7 @@ function deathAnim(e,dt){const ud=e.mesh.userData;if(!e.deadT){deathKick(e);e.me
  ud.arm.rotation.x=lerp(ud.arm.rotation.x,.9,E(6));if(a>.1)ud.head.rotation.x=lerp(ud.head.rotation.x,e.fallDir>0?.35:-.4,E(6));
  if(a>(fast?.04:.14)){const target=e.fallDir*Math.PI/2*.96;e.mesh.rotation.x=lerp(e.mesh.rotation.x,target,E(a<.55?(fast?9:6.5):11));e.mesh.rotation.z=lerp(e.mesh.rotation.z,-(e.fallS||0)*.35,E(6));const gy=e.pos?groundH(e.mesh.position.x,e.mesh.position.z):0;e.mesh.position.y=lerp(e.mesh.position.y,(gy<=(e.pos?e.pos.y:0)+.5?gy:0)+.18,E(7))}
  if(!e.thud&&a>.42){e.thud=1;play('step',e.mesh.position,1.3)}
- ud.blob.visible=false;ud.tag.visible=false}
+ shUpd(ud,e);ud.blob.visible=false;ud.tag.visible=false}
 function resetPose(e){e.deadT=0;e.fallDir=0;e.thud=0;e.kl=0;e.kh=0;e.fallS=0;e.hitX=undefined;e.hitT=-9e9;const ud=e.mesh.userData;for(const o of[ud.spine,ud.pelvis,ud.neck,ud.shoulder,...(ud.ankles||[])])if(o)o.rotation.set(0,0,0);e.mesh.rotation.set(0,e.yaw||0,0);ud.body.position.set(0,0,0);ud.body.rotation.set(0,0,0);ud.prB=0;ud.crB=0;ud.blob.visible=true}
 function setSoldierWeapon(e,wi){if(!W[wi])return;const ud=e.mesh.userData;if(ud.wi===wi)return;const first=ud.wi===undefined;ud.wi=wi;if(ud.op){opPose(ud);if(!first)ud.swapT=now();return}const prev=DET;DET=ud.det;ud.am.geometry=armFor(ud.team,wi);DET=prev;if(!first)ud.swapT=now()}
 function makeTag(text,team){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 30px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(text,128,32);g.fillStyle=team==='b'?'#9cbcff':'#ff9c93';g.fillText(text,128,32);
