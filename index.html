@@ -1379,22 +1379,32 @@ function makeSoldier(team,name,wi=0,fem){const ch=typeof fem==='string'?fem:type
  root.userData={skin,body,pelvis,spine,neck,shoulder,ankles,head,hips,knees,legs:hips,arm,am,tag,wi,team,blob,crB:0,prB:0,ph:Math.random()*6,m:mm,det:DET,swapT:-9e9,fem:!!fem,ch};OPWAIT.add(root);try{opAttach(root)}catch(e){console.warn('op',e)}return root}
 /* ---------- 캐릭터 애니메이션 ---------- */
 const KNEEL={hL:1.35,kL:-1.5,hR:-.08,kR:-1.78,y:-.43};
+/* 보행 주기(0=발 닿음 → .35 밀기 → 앞으로 휘두름): 걷기·뛰기 표를 속도로 섞음 */
+const GAIT={t:[0,.12,.26,.38,.52,.70,.86,1],hw:[.40,.24,.0,-.24,-.26,.20,.46,.40],kw:[.06,.24,.12,.16,.58,.98,.42,.06],hr:[.55,.30,-.08,-.46,-.34,.42,.84,.55],kr:[.26,.52,.40,.24,1.15,1.72,.98,.26],a:[.26,.02,-.10,-.62,-.62,-.20,.16,.26]};
+function gait(tb,f){f-=Math.floor(f);const T=GAIT.t;let i=0;while(i<6&&f>=T[i+1])i++;const n=7,a=tb[i],b=tb[i+1],p0=i?tb[i-1]:tb[n-1],t0=i?T[i-1]:T[n-1]-1,p3=i<n-1?tb[i+2]:tb[1],t3=i<n-1?T[i+2]:1+T[1],h=T[i+1]-T[i],u=(f-T[i])/h,m0=(b-p0)/(T[i+1]-t0)*h,m1=(p3-a)/(t3-T[i])*h,u2=u*u,u3=u2*u;return a*(2*u3-3*u2+1)+m0*(u3-2*u2+u)+b*(3*u2-2*u3)+m1*(u3-u2)}
 function poseSoldier(e,dt,mv,air){const ud=e.mesh.userData,t=now(),k=Math.min(1,mv/3.4);
  const d=cam.position.distanceTo(e.mesh.position);setDet(e,d<14||MODE!=='game'?1:0);
  ud.crB=lerp(ud.crB,e.cr===1?1:0,1-Math.exp(-dt*12));ud.prB=lerp(ud.prB,e.cr===2?1:0,1-Math.exp(-dt*7));const c=ud.crB,pb=ud.prB;
  e.walk+=dt*mv*(pb>.5?3.6:e.cr?2.9:2.45);const p=e.walk;
  const sw=Math.sin(p)*.6*k*(1-c*.55),fL=Math.max(0,Math.sin(p+1.3))*1.05*k,fR=Math.max(0,Math.sin(p+1.3+Math.PI))*1.05*k;
- let hL=lerp(sw,KNEEL.hL+sw*.35,c),hR=lerp(-sw,KNEEL.hR-sw*.35,c),nL=lerp(-(fL+.06),KNEEL.kL,c),nR=lerp(-(fR+.06),KNEEL.kR,c);
+ /* 몸이 보는 쪽 대비 가는 방향: 옆걸음은 골반을 돌리고 뒷걸음은 주기를 거꾸로 */
+ let gy_=0,rv=0;if(e.vel&&mv>.4){const y_=e.yaw||0,fw=-(e.vel.x*Math.sin(y_)+e.vel.z*Math.cos(y_)),sd=e.vel.x*Math.cos(y_)-e.vel.z*Math.sin(y_);if(fw*fw+sd*sd>.16){gy_=-Math.atan2(sd,fw);if(Math.abs(gy_)>1.75){rv=1;gy_-=Math.sign(gy_)*Math.PI}}}
+ ud.gy=lerp(ud.gy||0,clamp(gy_,-1.45,1.45)*k,1-Math.exp(-dt*10));
+ const rk=clamp((mv-1.9)/2.2,0,1),f0=(rv?-1:1)*p/TAU,GT=(o,w,r)=>lerp(gait(GAIT[w],o),gait(GAIT[r],o),rk);
+ const gh=[GT(f0,'hw','hr')*k,GT(f0+.5,'hw','hr')*k],gk=[GT(f0,'kw','kr')*k+.05,GT(f0+.5,'kw','kr')*k+.05],ga=[gait(GAIT.a,f0)*k,gait(GAIT.a,f0+.5)*k];
+ let hL=lerp(gh[0],KNEEL.hL+sw*.35,c),hR=lerp(gh[1],KNEEL.hR-sw*.35,c),nL=lerp(-gk[0],KNEEL.kL,c),nR=lerp(-gk[1],KNEEL.kR,c);
+ /* 골반 높이: 딛고 있는 다리 길이에 맞춰 발이 바닥에 붙게 */
+ const exL=.45*Math.cos(gh[0])+.42*Math.cos(gh[0]-gk[0])+.13*Math.max(0,-Math.sin(ga[0])),exR=.45*Math.cos(gh[1])+.42*Math.cos(gh[1]-gk[1])+.13*Math.max(0,-Math.sin(ga[1])),drop=Math.max(exL,exR)-.869;
  if(air&&pb<.5){hL=.8;hR=.3;nL=-1.25;nR=-.85}
  const crawl=Math.sin(p)*k;hL=lerp(hL,crawl*.18,pb);hR=lerp(hR,-crawl*.18,pb);nL=lerp(nL,-Math.max(0,crawl)*.5,pb);nR=lerp(nR,-Math.max(0,-crawl)*.5,pb);
- ud.hips[0].rotation.set(hL,0,pb*.1);ud.hips[1].rotation.set(hR,0,-pb*.1);ud.knees[0].rotation.x=nL;ud.knees[1].rotation.x=nR;
+ const hy=ud.gy*.6*(1-c)*(1-pb);for(const h of ud.hips)h.rotation.order='YXZ';ud.hips[0].rotation.set(hL,hy,pb*.1);ud.hips[1].rotation.set(hR,hy,-pb*.1);ud.knees[0].rotation.x=nL;ud.knees[1].rotation.x=nR;
  /* 발목: 발바닥이 지면과 평행하게 + 걸음마다 뒤꿈치 착지·앞꿈치 차기 */
- {const roll=s0=>Math.sin(s0)*.28*k*(1-c)*(1-pb);for(let i=0;i<2;i++){const hh=i?hR:hL,nn=i?nR:nL;let a=-(hh+nn)+(i?roll(p+Math.PI):roll(p));if(air&&pb<.5)a=.35;a=lerp(a,.9,pb);ud.ankles[i].rotation.x=lerp(ud.ankles[i].rotation.x,a,1-Math.exp(-dt*18))}}
+ {for(let i=0;i<2;i++){const hh=i?hR:hL,nn=i?nR:nL;let a=-(hh+nn)+ga[i]*(1-c)*(1-pb);if(air&&pb<.5)a=.35;a=lerp(a,.9,pb);ud.ankles[i].rotation.x=lerp(ud.ankles[i].rotation.x,a,1-Math.exp(-dt*32))}}
  /* 골반 흔들림 + 상체 반대 비틀림, 옆걸음 기울기, 호흡 */
- {const tw=Math.sin(p)*.12*k*(1-c*.6)*(1-pb),side=clamp(e.vel?(e.vel.x*Math.cos(e.yaw||0)-e.vel.z*Math.sin(e.yaw||0))/3.4:0,-1,1);ud.pelvis.rotation.set(0,tw,Math.cos(p)*.04*k*(1-pb));
+ {const tw=Math.sin(p)*.12*k*(1-c*.6)*(1-pb),side=clamp(e.vel?(e.vel.x*Math.cos(e.yaw||0)-e.vel.z*Math.sin(e.yaw||0))/3.4:0,-1,1);ud.pelvis.rotation.set(0,tw+ud.gy*.4*(1-c)*(1-pb),Math.cos(p)*.04*k*(1-pb));
   ud.spine.rotation.set(0,-tw*1.1,-side*.08*k*(1-pb)+Math.cos(p)*-.03*k*(1-pb));const br=Math.sin(t/1000*1.7+ud.ph);ud.spine.scale.set(1+br*.006,1,1+br*.01);}
- const bob=Math.abs(Math.cos(p))*.035*k*(1-c*.5),breath=Math.sin(t/1000*1.7+ud.ph)*.004,pit=clamp(e.pitch||0,-1.1,1.1);
- ud.body.position.set(0,lerp(lerp(0,KNEEL.y,c)+bob-.02*k,.2,pb),.95*pb);
+ const bob=(drop+Math.max(0,Math.sin(2*p+.9))*.022*rk)*(1-c),breath=Math.sin(t/1000*1.7+ud.ph)*.004,pit=clamp(e.pitch||0,-1.1,1.1);
+ ud.body.position.set(0,lerp(lerp(0,KNEEL.y,c)+bob,.2,pb),.95*pb);
  ud.body.rotation.set(lerp(.05*k+c*.12-pit*.12,-1.53,pb),Math.sin(p)*.07*k*(1-pb),Math.sin(p)*.025*k*(1-pb));
  const fireK=Math.max(0,1-(t-(e.lastFire||-9e9))/110);let ax=pit*1.12-c*.12;
  const sw2=(t-ud.swapT)/420;if(sw2>=0&&sw2<1)ax-=Math.sin(sw2*Math.PI)*1.05;
@@ -2702,7 +2712,7 @@ function send(force){if(!NR)return;const t=now();if(!force&&t-lastSend<45)return
  if(amHost)p.g={ph:G.ph,r:G.r,sb:G.sb,sr:G.sr,bm:G.bm,bs:G.bs,bx:r2(G.bx),bz:r2(G.bz),md:G.md,map:G.map,mid:MAPS[G.map]&&MAPS[G.map].id||'',tgt:G.tgt,mt:G.mt,w:G.w,st:G.st,rs:G.rs,rem:Math.max(0,Math.round(G.endAt-t)),brem:Math.max(0,Math.round(G.bombAt-t))};else p.g=null;
  NR.presence(p).catch(()=>{})}
 function updateRemotes(dt){for(const r of remotes.values()){const show=r.inMatch&&MODE==='game';r.mesh.visible=show;if(!show)continue;
- setSoldierWeapon(r,r.wp);if(r.alive){const k=1-Math.exp(-dt*14);let mvd=r.pos.distanceTo(r.tpos);if(mvd>3){r.pos.copy(r.tpos);r.yaw=r.tyaw;mvd=0}r.pos.lerp(r.tpos,k);let dd=((r.tyaw-r.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;r.yaw+=dd*k;animSoldier(r,dt,Math.min(6,mvd/Math.max(dt,1e-3)*k));r.deadT=0;
+ setSoldierWeapon(r,r.wp);if(r.alive){const k=1-Math.exp(-dt*14);let mvd=r.pos.distanceTo(r.tpos);if(mvd>3){r.pos.copy(r.tpos);r.yaw=r.tyaw;mvd=0}{const q=k/Math.max(dt,1e-3);if(!r.vel)r.vel=new V3();r.vel.set((r.tpos.x-r.pos.x)*q,0,(r.tpos.z-r.pos.z)*q)}r.pos.lerp(r.tpos,k);let dd=((r.tyaw-r.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;r.yaw+=dd*k;animSoldier(r,dt,Math.min(6,mvd/Math.max(dt,1e-3)*k));r.deadT=0;
   if(mvd*k/Math.max(dt,1e-3)>3.2){r.stepT=(r.stepT||0)-dt;if(r.stepT<=0){r.stepT=.38;play('step',r.pos,.5)}}}
  else deathAnim(r,dt)}}
 
