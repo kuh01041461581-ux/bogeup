@@ -567,70 +567,92 @@ const CATS=[['AR','돌격소총 AR',[0,1,37,38,28,29,15,16,39,48,50,30,40,49,27,
 const wname=i=>i===BOMBW?'C4':i==='self'?'자폭':(W[i]?W[i].n:'');
 
 /* ================= 맵 ================= */
+/* ===== 맵: 블루·레드가 완전히 같은 거리·엄폐·각도를 갖도록 절반만 설계하고 거울로 복사 =====
+   sym:'x' → 왼쪽 절반(블루)만 적음, sym:'z' → 북쪽 절반(블루)만 적음. 중심선 위 물체는 한 번만.
+   sites 의 위치만 블루(수비) 쪽으로 살짝 치우쳐 공수 균형을 맞춤 */
+const bK=(x,z,s=1.4,y=0)=>[x,z,s,s,s,'crate',y],bL=(x,z,v)=>v?[x,z,1,2.6,1.05,'crate']:[x,z,2.6,1,1.05,'crate'],
+ bH=(x,z,c,st)=>st?[[x,z,6,2.5,2.6,'cont'+c],[x,z,6,2.5,2.6,'cont'+(c%3+1),2.6]]:[[x,z,6,2.5,2.6,'cont'+c]],
+ bV=(x,z,c,st)=>st?[[x,z,2.5,6,2.6,'cont'+c],[x,z,2.5,6,2.6,'cont'+(c%3+1),2.6]]:[[x,z,2.5,6,2.6,'cont'+c]],
+ bW=(x,z,w,d,h=6)=>[x,z,w,d,h,'wall'];
 const MAPS=[
- {name:'제7 군수기지',size:[72,56],spawn:{b:[-30,0,-Math.PI/2],r:[30,0,Math.PI/2]},
-  sites:[{n:'A',x:-7,z:-19,r:4.4},{n:'B',x:-5,z:19,r:4.4}],h:6,
-  /* walk: 파낼 통로 [x0,z0,x1,z1] — 나머지는 건물 */
-  walk:[[-35,-8,-24,8],[24,-8,35,8],[-14,-7,14,7],[-24,-6,-14,-2],[14,2,24,6],[-24,3,-14,6],[14,-6,24,-3],
-   [-17,-27,5,-12],[-15,12,7,27],[-34,-20.5,-29.5,-8],[-34,-20.5,-17,-16.5],[-34,8,-29.5,20.5],[-34,16.5,-15,20.5],
-   [29.5,-25,34,-8],[5,-25,34,-20.5],[29.5,8,34,25],[7,20.5,34,25],[-4.5,-12,-.5,-7],[-7,7,-3,12],[15.5,-20.5,19.5,-6],[15.5,6,19.5,20.5],[19.5,-16.5,26,-11],[19.5,11,26,16.5],[-24,-13,-19.5,-6],[-24,-16.5,-19.5,-13],[-24,6,-19.5,16.5]],
-  boxes:[
-   [-13.5,-23.5,6,2.5,2.6,'cont1'],[-1,-16,2.5,6,2.6,'cont2'],[-1,-16,2.5,6,2.6,'cont3',2.6],[-10,-15.5,1.4,1.4,1.4,'crate'],[-3.8,-24.5,1.4,1.4,1.4,'crate'],[-3.8,-24.5,1.4,1.4,1.4,'crate',1.4],[2.5,-22.6,1.2,1.2,1.2,'crate'],[-7,-21.2,2.4,1,1.05,'crate'],
-   [-11,15,2.5,6,2.6,'cont3'],[1.5,24.5,6,2.5,2.6,'cont2'],[1.5,24.5,6,2.5,2.6,'cont1',2.6],[-1.2,15.2,1.4,1.4,1.4,'crate'],[-8.6,23.6,1.4,1.4,1.4,'crate'],[4.6,17.4,1.2,1.2,1.2,'crate'],[-4,20.8,2.4,1,1.05,'crate'],
-   [-6,1.2,6,2.5,2.6,'cont2'],[6.5,-1.8,6,2.5,2.6,'cont1'],[6.5,-1.8,6,2.5,2.6,'cont3',2.6],[0,4.8,1.4,1.4,1.4,'crate'],[.2,-4.6,1.4,1.4,1.4,'crate'],[-11.6,-4.8,1.2,1.2,1.2,'crate'],[11.6,5,1.2,1.2,1.2,'crate'],[-11.5,5.4,1.4,1.4,1.05,'crate'],[11.4,-5.6,1.4,1.4,1.05,'crate'],
-   [-26,-5.6,1.4,1.4,1.4,'crate'],[-26,5.8,1.4,1.4,1.4,'crate'],[26,-6,1.4,1.4,1.4,'crate'],[26,6,1.4,1.4,1.4,'crate'],[33.4,-14,1.2,1.2,1.2,'crate'],[30.2,15,1.2,1.2,1.2,'crate'],[22,-21.2,1.2,1.2,1.2,'crate'],[13,-24.2,1.4,1.4,1.4,'crate'],[22,24.2,1.4,1.4,1.4,'crate'],[13,21.3,1.2,1.2,1.2,'crate'],[-33.2,13,1.2,1.2,1.2,'crate'],[-25,-19.8,1.2,1.2,1.2,'crate'],[24.6,-14,1.4,2.6,1.05,'crate'],[24.6,14,1.4,2.6,1.05,'crate'],
-  ],
-  roofs:[[-25.5,-18.5,17,4,3.6],[-24.5,18.5,19,4,3.6],[17.5,-13,4,14,3.6],[17.5,13,4,14,3.6],[-2.5,-9.5,4,5,3.4],[-5,9.5,4,5,3.4],[22.8,-13.7,6.4,5.4,3.6],[22.8,13.7,6.4,5.4,3.6],[-12.5,-14.6,9,5,4.4],[3.2,14.6,7.4,5,4.4]],
-  labels:[['블루 베이스',-35,-8,-24,8],['레드 베이스',24,-8,35,8],['중앙',-14,-7,14,7],['A 사이트',-17,-27,5,-12],['B 사이트',-15,12,7,27],['A 직통',-34,-20.5,-17,-16.5],['B 직통',-34,16.5,-15,20.5],['A 롱',5,-25,34,-20.5],['B 롱',7,20.5,34,25],['A 연결',15.5,-20.5,19.5,-6],['B 연결',15.5,6,19.5,20.5]]},
- {name:'북문 물류창고',size:[80,72],spawn:{b:[11,-24,Math.PI/2],r:[29,18,0]},
-  sites:[{n:'A',x:-30.5,z:-25,r:4.4},{n:'B',x:-15,z:14.5,r:4.6}],
-  carve:[[-25,8,-5,22],[-16.5,-.3,-11.5,8],[-5,12,23,16.5],[-18,22,-13,27.2],[4,-.3,8,12]],
-  /* 방 단위 설계: [x0,z0,x1,z1,천장높이,{변:[[문 시작,문 끝],...] | 'x'(벽 생략)}] — z가 작을수록 북쪽 */
-  rooms:[
-   ['현관',18,-8,34,2,4.2,{s:[[22,30]],w:[[-4,0]]}],
-   ['롱',-22,-4,18,0,3.6,{n:[[-12,-8],[0,3]],s:[[-16.5,-11.5],[4,8]],e:'x',w:'x'}],
-   ['숏',0,-10,3,-4,3.6,{n:'x',s:'x'}],
-   ['숏방',-6,-16,18,-10,3.8,{s:[[0,3]],e:[[-15,-11]]}],
-   ['블루 통로',18,-20,24,-11,3.8,{w:'x',n:'x'}],
-   ['블루 베이스',8,-32,26,-20,4.2,{s:[[19,23]],w:[[-26,-22]]}],
-   ['창고 통로',-20,-26,8,-22,3.8,{s:[[-12,-8]],e:'x',w:'x'}],
-   ['B 직통',-12,-22,-8,-4,3.6,{n:'x',s:'x'}],
-   ['롱 창고',-36,-34,-20,0,7,{e:[[-26,-22],[-4,0]]}],
-  ],
-  boxes:[
-   [0,-36.5,82,1,6,'wall'],[0,36.5,82,1,6,'wall'],[-40.5,0,1,74,6,'wall'],[40.5,0,1,74,6,'wall'],
-   [-9,13.5,62,27,6.5,'wall'],[37,14,6,44,6,'wall'],[36,-22,8,28,6,'wall'],
-   [23,26,2,2,6.5,'wall'],[22.6,27.2,1.2,1.4,6.5,'wall'],[32.5,34.6,3,2.8,6,'wall'],[30.6,35.4,1.4,1.2,6,'wall'],[33.4,32.2,1.4,2,6,'wall'],[-39,26,2,2,6,'wall'],
-   [-24.5,-10,2.5,6,2.6,'cont2'],[-32,-12,6,2.5,2.6,'cont1'],[-32,-12,6,2.5,2.6,'cont3',2.6],[-29.5,-5,6,2.5,2.6,'cont3'],[-33.5,-20,2.5,6,2.6,'cont2'],[-23.5,-13.5,2.5,6,2.6,'cont1'],[-24,-24,2.5,6,2.6,'cont2'],[-24,-24,2.5,6,2.6,'cont1',2.6],
-   [-31.5,-29.5,1.4,1.4,1.4,'crate'],[-22,-29.5,1.2,1.2,1.2,'crate'],[-29,-21.5,1.4,1.4,1.4,'crate'],
-   [24,-4,1.4,1.4,1.4,'crate'],[29.5,-5.5,1.2,1.2,1.2,'crate'],[31,-1,1.4,1.4,1.4,'crate'],
-   [7,-1.3,1,1,1,'crate'],[-13,-3,1.1,1.1,1.1,'crate'],
-   [-3,-13,1.4,1.4,1.4,'crate'],[12,-14,1.2,1.2,1.2,'crate'],[5,-11.5,1,1,1,'crate'],
-   [12,-30,1.4,1.4,1.4,'crate'],[23,-29,1.4,1.4,1.4,'crate'],[-8,-23.2,1.2,1.2,1.2,'crate'],
-   [-12,31,1.4,1.4,1.4,'crate'],[-12,31,1.4,1.4,1.4,'crate',1.4],[2,33.5,1.4,1.4,1.4,'crate'],[13,31.5,6,2.5,2.6,'cont1'],
-   [-21.5,18.5,2.5,6,2.6,'cont2'],[-9,10.5,6,2.5,2.6,'cont1'],[-9,10.5,6,2.5,2.6,'cont3',2.6],[-19,11,1.4,1.4,1.4,'crate'],[-9.5,18.8,1.4,1.4,1.4,'crate'],[-15,16.8,2.4,1,1.05,'crate'],[-16,20.8,1.2,1.2,1.2,'crate'],[6,15.4,1.2,1.2,1.2,'crate'],[14,12.9,1.2,1.2,1.2,'crate'],[4.8,5,1.1,1.1,1.1,'crate'],
-   [27,17,1.4,1.4,1.4,'crate'],[30,9,1.2,1.2,1.2,'crate'],[31.5,22,2.5,6,2.6,'cont2'],
-  ]},
+ /* 0: 세 갈래 — 북(A)·중앙·남(B), 연결로로 언제든 전환 */
+ {name:'제7 군수기지',hear:31,via:[[[-31.5,-18.7]],[[-31.5,18.7]]],theme:'base',sym:'x',size:[72,58],h:6,spawnB:[-27,0,-Math.PI/2],spawn:{b:[-31,0,-Math.PI/2],r:[31,0,Math.PI/2]},
+  sites:[{n:'A',x:-4,z:-20,r:4.6},{n:'B',x:-4,z:19.5,r:4.6}],
+  walk:[[-35,-9,-25,9],[-25,-3,-15,3],[-15,-8,0,8],[-34,-21,-29.5,-9],[-34,-21,-13,-16.5],[-13,-27.5,0,-12],[-34,9,-29.5,21],[-34,16.5,-13,21],[-13,12,0,27.5],
+   [-9.5,-12,-5.5,-8],[-9.5,8,-5.5,12],[-22.5,-16.5,-18.5,-3],[-22.5,3,-18.5,16.5],[-29.5,-15,-22.5,-10.5],[-20,21,-16,27],[-20,23,-13,27]],
+  boxes:[bW(0,0,5,9),...bV(-10,0,2),bK(-13.6,-6.6),bK(-13.4,6.4,1.2),bK(-4,-6.8,1.2),bL(-4.6,6.6),
+   ...bH(-8,-24.6,1,1),bK(-3.6,-14.2),bK(-11.6,-14.2,1.2),bK(0,-25.4),bL(0,-22.6),bL(-7,-18.4,1),
+   ...bV(-6,15.4,3),...bH(-5.5,25.6,2,1),bK(0,14.4),bL(0,22.2),bK(-11.6,14),bK(-9.8,21.8,1.2),
+   bK(-33,-14,1.2),bK(-25.5,-20.2,1.2),bK(-33,14,1.2),bK(-25,17.3,1.2),bK(-19.2,-9,1.1),bK(-21.7,10,1.1),bK(-26,-6),bK(-26,6),bL(-26,-11.2),bK(-17,26,1.1)],
+  cov:[[-29.5,-21,-13,-16.5,3.7],[-29.5,16.5,-13,21,3.7],[-22.5,-16.5,-18.5,-3,3.6],[-22.5,3,-18.5,16.5,3.6],[-29.5,-15,-22.5,-10.5,3.6],[-9.5,-12,-5.5,-8,3.4],[-9.5,8,-5.5,12,3.4],[-13,-27.5,13,-23,4.6],[-13,23,13,27.5,4.6],[-20,21,-13,27,3.6]],
+  labels:[['블루 베이스',-35,-9,-25,9],['중앙',-15,-8,15,8],['A 사이트',-13,-27.5,13,-12],['B 사이트',-13,12,13,27.5],['블루 A 통로',-34,-21,-13,-16.5],['블루 B 통로',-34,16.5,-13,21],['블루 경비실',-29.5,-15,-22.5,-10.5],['블루 B 뒷길',-20,21,-13,27]],
+  props:[['barrel',-34,-7.8],['barrel',-33.2,-8.3],['pallet',-28,3],['barrel',-12.2,-26.6],['pallet',-10,-17],['barrel',-12.3,18],['pallet',-3,19]],
+  signs:[{t:'제7 군수기지',s:'DEPOT 07 · BLUE',x:-35,z:5,ry:Math.PI/2},{t:'A',s:'SITE',x:0,z:-27.5,ry:0,small:1},{t:'B',s:'SITE',x:0,z:27.5,ry:Math.PI,small:1},{t:'A',s:'↑ 직통',x:-29.5,z:-7,ry:-Math.PI/2,small:1,skip:1}]},
+ /* 1: 창고 두 동 + 가운데 복도, 방을 거쳐 옆구리로 들어가는 실내전 */
+ {name:'북문 물류창고',hear:44,via:[[[-36.7,-21.7],[-25,-13]],[[-15,-1],[-36.7,24.7]]],theme:'ware',sym:'x',size:[80,70],h:6.5,spawnB:[-31,1.8,-Math.PI/2],spawn:{b:[-33.5,7,-Math.PI/2],r:[33.5,7,Math.PI/2]},
+  sites:[{n:'A',x:-6,z:-22,r:4.6},{n:'B',x:-4,z:24,r:4.6}],
+  walk:[[-39,-2,-28,16],[-39,16,-34.5,27],[-39,22.5,-14,27],[-14,14,0,33.5],[-28,10,-21,14.5],[-25,14.5,-21,22.5],[-28,1,-17,7],[-17,-4,0,8],[-10,8,-6,14],[-12.5,-12,-8.5,-4],[-16,-31.5,0,-12],
+   [-39,-24,-34.5,-2],[-39,-24,-16,-19.5],[-30,-16,-20,-6],[-34.5,-13,-30,-9],[-24,-6,-20,1],[-27,-19.5,-23,-16]],
+  boxes:[bW(0,3.5,5,9,6.5),bK(-14.6,6.6),bK(-15.4,-2.6,1.2),bL(-5.2,-2.9,1),bK(-5.4,6.8,1.2),
+   ...bH(-10,-28.5,1,1),...bV(-5.6,-15.6,2),bK(-14.6,-16.4),bL(0,-18.6),bK(0,-26.6),bK(0,-26.6,1.4,1.4),bK(-5,-24,1.2),bK(-2.6,-13.2,1.2),
+   ...bH(-7,31.4,3,1),...bV(-4.4,17.4,1),bK(-12.6,19.2),bL(0,20.6),bK(0,29),bK(-8.6,26.6,1.2),bK(-12.8,29.4,1.2),
+   bK(-29.4,14.8),bK(-38,-.8),bK(-38,20,1.2),bK(-25,26.2,1.2),bK(-35.3,-12,1.2),bK(-29,-23.2,1.2),bL(-25,-11),bK(-21,-14.9),bK(-29,-7,1.1),bK(-23.2,-2.6,1),bK(-22,17.4,1),bL(-22.5,2.1)],
+  cov:[[-28,1,-17,7,3.8],[-17,-4,17,8,5],[-34.5,22.5,-14,27,3.8],[-28,10,-21,14.5,3.7],[-25,14.5,-21,22.5,3.7],[-10,8,-6,14,3.5],[-12.5,-12,-8.5,-4,3.5],[-34.5,-24,-16,-19.5,3.8],[-30,-16,-20,-6,3.9],[-34.5,-13,-30,-9,3.5],[-24,-6,-20,1,3.5],[-27,-19.5,-23,-16,3.5],[-16,-31.5,16,-12,6.1],[-14,14,14,33.5,6.1]],
+  labels:[['블루 베이스',-39,-2,-28,16],['중앙 복도',-17,-4,17,8],['A 창고',-16,-31.5,16,-12],['B 창고',-14,14,14,33.5],['블루 A 통로',-34.5,-24,-16,-19.5],['블루 B 통로',-34.5,22.5,-14,27],['블루 분류실',-30,-16,-20,-6],['블루 B 샛길',-28,10,-21,14.5]],
+  props:[['barrel',-38.4,14.8],['barrel',-37.6,15.3],['pallet',-32,1.5],['barrel',-15.3,-30.8],['pallet',-12,-21],['pallet',-9.6,23],['barrel',-13.4,32.8]],
+  signs:[{t:'북문 물류창고',s:'NORTH GATE · BLUE',x:-39,z:7,ry:Math.PI/2},{t:'A',s:'SITE',x:0,z:-31.5,ry:0,small:1},{t:'B',s:'SITE',x:0,z:33.5,ry:Math.PI,small:1}]},
+ /* 2: 남북 대치 — 동·서 야적장이 사이트, 가운데 홀이 양쪽을 이음 */
+ {name:'남측 하역장',hear:36,via:[[[-24.7,-30],[-32,-22]],[[24.7,-30],[18,-24]]],theme:'dock',sym:'z',size:[72,84],h:6.5,spawnB:[0,-32,Math.PI],spawn:{b:[0,-36,Math.PI],r:[0,36,0]},
+  sites:[{n:'A',x:-25,z:-4,r:4.6},{n:'B',x:25,z:-4,r:4.6}],
+  walk:[[-9,-41,9,-29],[-27,-38,-9,-33],[-27,-38,-22.5,-11],[-34.5,-11.5,-16,0],[9,-38,27,-33],[22.5,-38,27,-11],[16,-11.5,34.5,0],[-2.5,-29,2.5,-12],[-9,-12,9,0],[-16,-3,-9,0],[9,-9.5,16,-5.5],
+   [-22.5,-22,-2.5,-18],[2.5,-26,22.5,-21.5],[-34.5,-24,-30,-11],[-34.5,-24,-27,-19.5],[16,-22,20,-11]],
+  boxes:[bW(0,0,8,5,6.5),bK(-7.8,-10.8),bK(7.8,-10.8),bK(-5.4,-6,1.2),bL(5.2,-4.6),
+   ...bV(-29.4,-6.4,1),...bH(-19.6,-9.9,2,1),bK(-33.4,0),bK(-33.4,0,1.4,1.4),bL(-25,-1.3),bK(-20.4,-3.6),bK(-22.4,0,1.2),
+   ...bH(30.6,-9,3,1),...bV(21.4,-6.6,1),bK(32.6,0),bL(25,-1.3),bK(29,-3.8,1.2),bK(17.4,-2.4),bK(27.8,0,1.2),
+   bK(-8,-30.2),bK(8,-30.2),bK(-18,-33.9,1.2),bK(18,-37.1,1.2),bK(-23.4,-27,1.2),bK(26.1,-28,1.2),bK(-12,-21.2,1.1),bK(12,-22.4,1.1),bK(1.6,-20,1),bK(-31,-17,1.1),bK(19.2,-16,1)],
+  cov:[[-27,-33,-22.5,-11,3.7],[22.5,-33,27,-11,3.7],[-2.5,-29,2.5,-12,3.6],[-22.5,-22,-2.5,-18,3.6],[2.5,-26,22.5,-21.5,3.6],[-9,-12,9,12,5.2],[-16,-3,-9,3,3.6],[9,-9.5,16,-5.5,3.5],[-34.5,-24,-27,-19.5,3.6],[-34.5,-19.5,-30,-11.5,3.6],[16,-22,20,-11.5,3.5],[-34.5,-11.5,-27.5,11.5,6]],
+  labels:[['블루 베이스',-9,-41,9,-29],['중앙 홀',-9,-12,9,12],['A 하역장',-34.5,-11.5,-16,11.5],['B 하역장',16,-11.5,34.5,11.5],['블루 A 통로',-27,-33,-22.5,-11],['블루 B 통로',22.5,-33,27,-11],['블루 중앙 통로',-2.5,-29,2.5,-12]],
+  props:[['barrel',-8.3,-40.3],['barrel',-7.5,-40.4],['pallet',5,-34],['pallet',-23,-7],['barrel',33.8,-10.8],['barrel',-33.8,-10.8],['pallet',23.6,-9]],
+  signs:[{t:'남측 하역장',s:'SOUTH DOCK · BLUE',x:0,z:-41,ry:0},{t:'A',s:'SITE',x:-34.5,z:0,ry:Math.PI/2,small:1},{t:'B',s:'SITE',x:34.5,z:0,ry:-Math.PI/2,small:1}]},
+ /* 3: 중앙이 두 줄 복도로 갈라지는 큰 맵 — A 격납고(넓음), B 부품창고(사무실 경유) */
+ {name:'서측 정비창',hear:40,via:[[[-42.7,-25.5],[-7,-11]],[[-42.7,23.7],[-26,12]]],theme:'ware',sym:'x',size:[96,70],h:7,spawnB:[-39,0,-Math.PI/2],spawn:{b:[-41.5,0,-Math.PI/2],r:[41.5,0,Math.PI/2]},
+  sites:[{n:'A',x:-4,z:-24,r:4.8},{n:'B',x:-4,z:23.5,r:4.6}],
+  walk:[[-47,-9,-35,9],[-35,-6.5,-18,-2],[-35,2,-18,6.5],[-18,-9,0,9],[-16,-33.5,0,-13],[-14,13,0,33.5],[-45,-28,-40.5,-9],[-45,-28,-16,-23],[-31,-23,-27,-6],[-27,-18.5,-16,-14.5],
+   [-45,9,-40.5,26],[-45,21.5,-30,26],[-30,18,-21,31],[-21,19.5,-14,23.5],[-21,27,-14,31],[-28,6,-24,18],[-9,-13,-5,-9],[-11,9,-7,13]],
+  boxes:[bW(0,0,6,13,7),bL(-10,0,1),bK(-13,0),bK(-16.6,-7.8),bK(-16.6,7.8,1.2),bK(-5.4,-4.6,1.2),bK(-5,4.6),
+   ...bH(-9,-30.4,1,1),...bV(-3.2,-16.5,2),bK(-11.4,-20.6),bK(-11.4,-20.6,1.2,1.4),bL(0,-20.4),bK(0,-29.6),bL(-6.6,-25,1),bK(-13.6,-15,1.2),bK(-14.8,-32,1.2),
+   ...bV(-4.4,16.6,3),...bH(-6,31.2,1,1),bK(0,28.4),bL(0,20),bK(-10.4,25.2),bK(-12.8,15,1.2),bK(-6.2,23,1.2),
+   [-25.5,22.4,3,1,1.05,'crate'],[-25.5,26.6,3,1,1.05,'crate'],bK(-22.2,29.8,1.1),bK(-29,30,1.1),
+   bK(-46.2,3.6),bK(-46,-7.6),bK(-46,7.6),bK(-41.6,-17,1.2),bK(-34,-23.9,1.2),bK(-22,-27.1,1.2),bK(-27.8,-12,1.1),bK(-21.5,-15.3,1),bK(-44,16,1.2),bK(-36,25.2,1.2),bK(-24.8,12,1.1),bL(-30.5,-2.7),bL(-22.5,5.8)],
+  cov:[[-35,-6.5,-18,-2,3.8],[-35,2,-18,6.5,3.8],[-18,-9,18,9,5.6],[-16,-33.5,16,-13,6.6],[-31,-23,-27,-6.5,3.7],[-27,-18.5,-16,-14.5,3.7],[-40.5,21.5,-30,26,3.7],[-30,18,-21,31,3.5],[-21,19.5,-14,23.5,3.5],[-21,27,-14,31,3.5],[-28,6.5,-24,18,3.6],[-9,-13,-5,-9,3.6],[-11,9,-7,13,3.6],[-14,13,14,33.5,5.4]],
+  labels:[['블루 베이스',-47,-9,-35,9],['정비 구역',-18,-9,18,9],['A 격납고',-16,-33.5,16,-13],['B 부품창고',-14,13,14,33.5],['블루 북측 도로',-45,-28,-16,-23],['블루 A 샛길',-27,-18.5,-16,-14.5],['블루 사무실',-30,18,-21,31],['블루 북복도',-35,-6.5,-18,-2],['블루 남복도',-35,2,-18,6.5]],
+  props:[['barrel',-46.2,-6],['barrel',-46.3,5.9],['pallet',-38,6],['pallet',-12,-26],['barrel',-15.4,-22],['barrel',-13.4,18],['pallet',-8,28]],
+  signs:[{t:'서측 정비창',s:'WEST WORKSHOP · BLUE',x:-47,z:0,ry:Math.PI/2},{t:'A',s:'SITE',x:0,z:-33.5,ry:0,small:1},{t:'B',s:'SITE',x:0,z:33.5,ry:Math.PI,small:1}]},
+ /* 4: 넓은 야적장 하나에 두 사이트 — 컨테이너 사이로 도는 개활지, 장거리 교전 */
+ {name:'항만 컨테이너 터미널',hear:32,via:[[[-38.5,-24],[-29,-14.5]],[[-38.5,24],[-29,14.5]]],theme:'dock',sym:'x',size:[84,64],h:7,spawnB:[-32.5,0,-Math.PI/2],spawn:{b:[-35.5,0,-Math.PI/2],r:[35.5,0,Math.PI/2]},
+  sites:[{n:'A',x:-4,z:-20.5,r:4.6},{n:'B',x:-4,z:20.5,r:4.6}],
+  walk:[[-41,-8,-30,8],[-22,-30,0,30],[-41,-27,-36,-8],[-41,-27,-22,-21],[-30,-3,-22,3],[-41,8,-36,27],[-41,21,-22,27],[-36,-17,-22,-12],[-36,12,-22,17]],
+  boxes:[...bV(-9,0,1,1),bK(0,0),bK(0,0,1.4,1.4),bL(-3.4,-5.6),bK(-4.4,5.4),bK(-17.6,-4.4),bK(-17.6,4.6,1.2),bL(-15,0,1),
+   ...bH(-17.4,-9.6,2,1),...bH(-4.4,-10.4,3,1),bK(-10.4,-11,1.2),
+   ...bH(-9.6,-25.8,1,1),...bV(-12.6,-17,3),bL(0,-16.4),bK(0,-26),bK(0,-26,1.2,1.4),bL(-5.6,-21,1),bK(-20.4,-18.6),bK(-19.4,-28.6,1.2),bK(-3.6,-28.8,1.2),
+   ...bV(-10,11.4,2,1),...bH(0,9.6,1,1),...bH(-18,10.6,3),
+   ...bV(-8.6,22.6,1,1),...bH(-15.6,27.6,2),bL(0,24.8),bK(-3.6,15.8),bK(0,28.6),bK(-15.6,19.6),bL(-6.4,18.8,1),bK(-20.8,18.6,1.2),
+   bK(-31.2,-6.6),bK(-31.2,6.6),bK(-40,-17,1.2),bK(-37,17,1.2),bK(-29,-22,1.2),bK(-29,26,1.2),bK(-28.6,-13,1.2),bK(-28.6,16,1.2),bL(-26,0,1)],
+  cov:[[-36,-17,-22,-12,3.8],[-36,12,-22,17,3.8],[-36,-27,-22,-21,3.9],[-36,21,-22,27,3.9],[-30,-3,-22,3,3.8]],
+  labels:[['블루 베이스',-41,-8,-30,8],['야적장',-22,-8,22,8],['A 사이트',-12,-30,12,-13],['B 사이트',-12,13,12,30],['블루 A 통로',-36,-27,-22,-21],['블루 B 통로',-36,21,-22,27],['블루 북창고',-36,-17,-22,-12],['블루 남창고',-36,12,-22,17]],
+  props:[['barrel',-40.2,6.9],['barrel',-39.4,7.3],['pallet',-33,3.6],['barrel',-21.3,-29.3],['barrel',-21.2,29.2],['pallet',-15,-13],['pallet',-14,15]],
+  signs:[{t:'항만 터미널',s:'PORT TERMINAL 03 · BLUE',x:-41,z:0,ry:Math.PI/2},{t:'A',s:'SITE',x:0,z:-30,ry:0,small:1},{t:'B',s:'SITE',x:0,z:30,ry:Math.PI,small:1}]},
 ];
-MAPS.push({name:'남측 하역장',size:[72,84],spawn:{b:[9,-36,Math.PI],r:[-11,34,-Math.PI/2]},sites:[{n:'A',x:-28,z:4,r:4.6},{n:'B',x:27,z:-19.5,r:4.4}],boxes:[[0.0,-41.5,72.0,1.0,6.5,"wall"],[-26.0,-33.5,20.0,15.0,6.5,"wall"],[35.0,0.5,2.0,83.0,6.5,"wall"],[-33.0,-17.0,6.0,18.0,6.5,"wall"],[-13.0,-17.0,26.0,18.0,6.5,"wall"],[14.75,-25.75,20.5,0.5,6.5,"wall"],[31.5,-25.75,5.0,0.5,6.5,"wall"],[12.25,-12.75,15.5,25.5,6.5,"wall"],[23.0,-3.75,6.0,19.5,6.5,"wall"],[32.0,14.25,4.0,55.5,6.5,"wall"],[-35.0,17.0,2.0,50.0,6.5,"wall"],[-11.0,-4.0,22.0,8.0,6.5,"wall"],[-16.0,2.25,12.0,4.5,6.5,"wall"],[18.0,3.0,4.0,6.0,6.5,"wall"],[-16.0,18.25,12.0,19.5,6.5,"wall"],[23.0,26.0,14.0,32.0,6.5,"wall"],[-28.0,21.0,12.0,14.0,6.5,"wall"],[-1.5,21.0,17.0,14.0,6.5,"wall"],[14.5,20.5,3.0,13.0,6.5,"wall"],[8.5,27.75,3.0,1.5,6.5,"wall"],[-33.0,35.0,2.0,14.0,6.5,"wall"],[1.5,30.25,11.0,4.5,6.5,"wall"],[8.25,29.25,2.5,1.5,6.5,"wall"],[15.75,35.75,0.5,12.5,6.5,"wall"],[8.0,30.25,2.0,0.5,6.5,"wall"],[7.75,30.75,1.5,0.5,6.5,"wall"],[7.5,31.25,1.0,0.5,6.5,"wall"],[15.25,36.5,0.5,11.0,6.5,"wall"],[7.25,31.75,0.5,0.5,6.5,"wall"],[0.75,32.75,9.5,0.5,6.5,"wall"],[14.75,37.25,0.5,9.5,6.5,"wall"],[14.25,37.5,0.5,9.0,6.5,"wall"],[13.75,38.0,0.5,8.0,6.5,"wall"],[13.25,38.25,0.5,7.5,6.5,"wall"],[12.75,38.5,0.5,7.0,6.5,"wall"],[12.25,38.75,0.5,6.5,6.5,"wall"],[11.75,39.0,0.5,6.0,6.5,"wall"],[11.25,39.25,0.5,5.5,6.5,"wall"],[10.5,39.5,1.0,5.0,6.5,"wall"],[9.75,39.75,0.5,4.5,6.5,"wall"],[8.75,40.0,1.5,4.0,6.5,"wall"],[7.25,40.25,1.5,3.5,6.5,"wall"],[1.25,40.5,10.5,3.0,6.5,"wall"],[-18.0,41.0,28.0,2.0,6.5,"wall"],[-6,-32,6,2.5,2.6,"cont1"],[-6,-32,6,2.5,2.6,"cont3",2.6],[12,-31,1.4,1.4,1.4,"crate"],[20,-31.5,6,2.5,2.6,"cont2"],[-12,-38,1.4,1.4,1.4,"crate"],[28,-38,1.4,1.4,1.4,"crate"],[2,-29.5,1.2,1.2,1.2,"crate"],[-4,6,2.5,6,2.6,"cont2"],[10,4,1.4,1.4,1.4,"crate"],[10,4,1.2,1.2,1.2,"crate",1.4],[4,10,1.4,1.4,1.4,"crate"],[13,10.5,1.2,1.2,1.2,"crate"],[-28,-2,6,2.5,2.6,"cont1"],[-31.5,6,2.5,6,2.6,"cont3"],[-25,8,1.4,1.4,1.4,"crate"],[-24.5,-5.5,1.4,1.4,1.4,"crate"],[-24.5,-5.5,1.2,1.2,1.2,"crate",1.4],[24,-17,1.4,1.4,1.4,"crate"],[31,-22,2.5,6,2.6,"cont2"],[23,-23,1.2,1.2,1.2,"crate"],[-20,30,1.4,1.4,1.4,"crate"],[-27,36,1.4,1.4,1.4,"crate"],[-1,36,1.4,1.4,1.4,"crate"],[10,20,1.2,1.2,1.2,"crate"]],roofs:[[3.0,7.0,26.5,14.5,4.6],[-16.0,6.5,12.5,4.5,3.4],[-28.0,3.0,12.5,22.5,6.5],[2.25,-13.0,5.0,26.5,3.6],[-28.0,-17.0,4.5,18.5,3.6],[23.0,8.0,14.5,4.5,3.6],[28.0,-1.75,4.5,24.0,3.6],[27.0,-19.5,14.5,12.5,5.2]],labels:[["레드 집결지",-23.0,33.0,-23.0,33.0],["홀",3.0,7.0,3.0,7.0],["숏",-16.0,6.5,-16.0,6.5],["A 창고",-28.0,3.0,-28.0,3.0],["롱",2.25,-13.0,2.25,-13.0],["블루 베이스",9.0,-34.0,9.0,-34.0],["서쪽 통로",-28.0,-17.0,-28.0,-17.0],["우회로",23.0,8.0,23.0,8.0],["B 하역장",27.0,-19.5,27.0,-19.5]],props:[],signs:[{t:'A',s:'SITE',x:-28,z:-7.6,ry:0,small:1},{t:'B',s:'SITE',x:27,z:-13.4,ry:Math.PI,small:1}]});
-MAPS.push({name:'서측 정비창',theme:'ware',size:[100,72],spawn:{b:[-38,0,-Math.PI/2],r:[42,0,Math.PI/2]},sites:[{n:'A',x:1,z:-18,r:4.8},{n:'B',x:9,z:23,r:4.6}],boxes:[[0.0,-34.5,100.0,3.0,7.5,"wall"],[-43.0,-30.0,14.0,6.0,7.5,"wall"],[43.0,-30.0,14.0,6.0,7.5,"wall"],[-46.0,-20.5,8.0,13.0,7.5,"wall"],[-23.0,-26.5,30.0,1.0,7.5,"wall"],[1.5,-26.5,9.0,1.0,7.5,"wall"],[24.5,-26.5,27.0,1.0,7.5,"wall"],[46.0,-20.5,8.0,13.0,7.5,"wall"],[-25.0,-20.0,26.0,12.0,7.5,"wall"],[26.0,-20.0,24.0,12.0,7.5,"wall"],[-49.0,11.0,2.0,50.0,7.5,"wall"],[-23.0,-10.0,22.0,8.0,7.5,"wall"],[25.0,-12.0,22.0,4.0,7.5,"wall"],[49.0,11.0,2.0,50.0,7.5,"wall"],[-7.0,-8.0,10.0,4.0,7.5,"wall"],[14.0,-8.0,24.0,4.0,7.5,"wall"],[33.0,-6.5,6.0,7.0,7.5,"wall"],[-24.0,-3.5,20.0,5.0,7.5,"wall"],[20.0,-4.5,12.0,3.0,7.5,"wall"],[25.0,8.5,22.0,15.0,7.5,"wall"],[-32.0,10.5,4.0,15.0,7.5,"wall"],[-18.0,8.5,8.0,11.0,7.5,"wall"],[-10.0,10.0,8.0,4.0,7.5,"wall"],[6.0,10.0,16.0,4.0,7.5,"wall"],[-26.0,14.0,8.0,8.0,7.5,"wall"],[-11.0,13.0,6.0,2.0,7.5,"wall"],[8.0,14.0,12.0,4.0,7.5,"wall"],[-45.0,25.0,6.0,22.0,7.5,"wall"],[-36.0,16.0,4.0,4.0,7.5,"wall"],[-9.0,15.0,2.0,2.0,7.5,"wall"],[37.0,21.75,2.0,15.5,7.5,"wall"],[45.0,25.0,6.0,22.0,7.5,"wall"],[3.0,18.0,2.0,4.0,7.5,"wall"],[29.0,21.0,14.0,10.0,7.5,"wall"],[-9.0,22.5,2.0,7.0,7.5,"wall"],[-30.0,28.5,16.0,15.0,7.5,"wall"],[-40.0,29.0,4.0,14.0,7.5,"wall"],[-16.0,22.5,12.0,1.0,7.5,"wall"],[3.0,30.0,2.0,12.0,7.5,"wall"],[30.0,27.75,12.0,3.5,7.5,"wall"],[-9.0,32.5,2.0,7.0,7.5,"wall"],[11.5,33.0,15.0,6.0,7.5,"wall"],[-16.0,34.0,12.0,4.0,7.5,"wall"],[-3.0,34.0,10.0,4.0,7.5,"wall"],[30.5,34.5,23.0,3.0,7.5,"wall"],[-7,-21,6,2.5,2.6,"cont1"],[-7,-21,6,2.5,2.6,"cont2",2.6],[9,-14,2.5,6,2.6,"cont3"],[3,-23,1.4,1.4,1.4,"crate"],[3,-23,1.2,1.2,1.2,"crate",1.4],[-10,-12,1.4,1.4,1.4,"crate"],[12,-24,1.4,1.4,1.4,"crate"],[-6,0,1.4,1.4,1.4,"crate"],[6,3,6,2.5,2.6,"cont2"],[0,5,1.2,1.2,1.2,"crate"],[-11,6,1.4,1.4,1.4,"crate"],[11,-4,1.4,1.4,1.4,"crate"],[-18,17,2.2,1,0.9,"crate"],[-14,20,2.2,1,0.9,"crate"],[-18,27,2.2,1,0.9,"crate"],[-14,30,1.2,1.2,1.2,"crate"],[-3,22,1.2,1.2,1.2,"crate"],[9,19,1.4,1.4,1.4,"crate"],[9,19,1.2,1.2,1.2,"crate",1.4],[17,27,6,2.5,2.6,"cont1"],[19,18,1.4,1.4,1.4,"crate"],[7,28,1.4,1.4,1.4,"crate"],[-20,-30,1.4,1.4,1.4,"crate"],[20,-30,6,2.5,2.6,"cont3"],[0,-31,1.2,1.2,1.2,"crate"],[-44,-6,1.4,1.4,1.4,"crate"],[44,6,1.4,1.4,1.4,"crate"],[-26,7,1.4,1.4,1.4,"crate"],[30,-1,1.2,1.2,1.2,"crate"]],roofs:[[1.0,-18.0,26.5,16.5,7],[0.0,-8.0,4.5,4.5,3.6],[-24.0,1.0,20.5,4.5,3.6],[-26.0,6.5,8.5,7.5,3.6],[25.0,-1.0,22.5,4.5,3.6],[-16.0,18.0,12.5,8.5,3.4],[-16.0,27.5,12.5,9.5,3.4],[-3.0,22.0,10.5,20.5,3.6],[-9.0,17.5,2.5,3.5,3.4],[-9.0,27.5,2.5,3.5,3.4],[3.0,22.0,2.5,4.5,3.6],[-4.0,10.0,4.5,4.5,3.6],[13.0,23.0,18.5,14.5,4.6],[-30.0,19.5,16.5,3.5,3.4],[30.0,31.25,16.5,4.0,3.6],[21.5,29.5,5.5,7.5,3.6],[28.0,-6.5,4.5,7.5,3.6]],labels:[["블루 집결지",-41.0,0.0,-41.0,0.0],["레드 집결지",42.0,0.0,42.0,0.0],["북측 도로",0.0,-30.0,0.0,-30.0],["A 격납고",1.0,-18.0,1.0,-18.0],["중앙 마당",0.0,1.0,0.0,1.0],["서측 복도",-24.0,1.0,-24.0,1.0],["창고방",-26.0,6.5,-26.0,6.5],["동측 복도",25.0,-1.0,25.0,-1.0],["사무실1",-16.0,18.0,-16.0,18.0],["사무실2",-16.0,27.5,-16.0,27.5],["사무동 복도",-3.0,22.0,-3.0,22.0],["B 창고",13.0,23.0,13.0,23.0],["남서 통로",-30.0,19.5,-30.0,19.5],["남동 통로",30.0,31.25,30.0,31.25]],props:[],signs:[]});
-MAPS[3].carve=[[-42,21,-38,28.5],[-42,24,-22,28.5],[-10.5,24,-7.5,28.5],[1.5,20.5,4.5,28]];
-MAPS.push({name:'항만 컨테이너 터미널',theme:'ware',size:[84,64],spawn:{b:[-35,6,-Math.PI/2],r:[36,-6,Math.PI/2]},
-  sites:[{n:'A',x:4,z:-22,r:4.6},{n:'B',x:2,z:21.5,r:4.6}],h:7,
-  walk:[[-41,-3,-28,15],[29,-15,41,3],[-10,-30,16,-14],[-10,13,14,30],[-16,-7,18,7],
-   [-28,-1,-16,3.5],[18,-3.5,29,1],[-40,-24,-35.5,-3],[-40,-24,-10,-19.5],[-40,15,-35.5,25],[-40,20.5,-10,25],
-   [33.5,-29,38,-15],[16,-29,38,-24.5],[33.5,3,38,28],[14,23.5,38,28],[-3,-14,1.5,-7],[3,7,7.5,13],
-   [-23,-19.5,-18.5,-1],[-23,3.5,-18.5,20.5],[22,-24.5,26.5,-3.5],[22,1,26.5,23.5],[-31,-17,-23,-10],[26.5,9,33.5,15],[-18.5,-14,-10,-10.5]],
-  boxes:[
-   [-6.5,-26.5,6,2.5,2.6,'cont1'],[-6.5,-26.5,6,2.5,2.6,'cont2',2.6],[11.5,-20,2.5,6,2.6,'cont3'],[1.2,-17.5,1.4,1.4,1.4,'crate'],[7.5,-26.5,1.4,1.4,1.4,'crate'],[4,-24.3,2.6,1,1.05,'crate'],[-7,-17,1.4,1.4,1.4,'crate'],[-7,-17,1.4,1.4,1.4,'crate',1.4],[13.2,-28.4,1.4,1.4,1.4,'crate'],
-   [-6,17,2.5,6,2.6,'cont2'],[9.5,18,6,2.5,2.6,'cont1'],[9.5,18,6,2.5,2.6,'cont3',2.6],[-3.6,27,6,2.5,2.6,'cont3'],[2,23.7,2.6,1,1.05,'crate'],[6.8,25.8,1.4,1.4,1.4,'crate'],[-1.4,16.6,1.2,1.2,1.2,'crate'],[-8.6,23.4,1.2,1.2,1.2,'crate'],
-   [-7,-2.4,6,2.5,2.6,'cont3'],[-7,-2.4,6,2.5,2.6,'cont1',2.6],[8,2.4,6,2.5,2.6,'cont2'],[8,2.4,6,2.5,2.6,'cont3',2.6],[.6,0,2.5,6,2.6,'cont1'],[-13.5,4.8,1.4,1.4,1.4,'crate'],[15,-4.8,1.4,1.4,1.4,'crate'],[-4,5.4,1.4,1.4,1.05,'crate'],[6,-5.4,1.4,1.4,1.05,'crate'],[12.5,6,1.2,1.2,1.2,'crate'],[-12,-6,1.2,1.2,1.2,'crate'],
-   [-30,13,1.4,1.4,1.4,'crate'],[-31.5,-1.6,1.4,1.4,1.4,'crate'],[31,-13.4,1.4,1.4,1.4,'crate'],[32,1.4,1.4,1.4,1.4,'crate'],[-39.2,-12,1.2,1.2,1.2,'crate'],[-28,-20.2,1.2,1.2,1.2,'crate'],[-16,-23.3,1.4,1.4,1.4,'crate'],[-30,24.2,1.2,1.2,1.2,'crate'],[-17,21.4,1.4,1.4,1.4,'crate'],[28,-28.2,1.4,1.4,1.4,'crate'],[20,-25.4,1.2,1.2,1.2,'crate'],[34.4,15,1.2,1.2,1.2,'crate'],[26,27.2,1.4,1.4,1.4,'crate'],[18,24.4,1.2,1.2,1.2,'crate'],[-27,-13.5,1.4,2.6,1.05,'crate'],[30,12,1.4,2.6,1.05,'crate'],[-22,-8,1.1,1.1,1.1,'crate'],[-19.4,11,1.1,1.1,1.1,'crate'],[25.4,-12,1.1,1.1,1.1,'crate'],[22.8,10,1.1,1.1,1.1,'crate'],
-  ],
-  roofs:[[-25,-21.75,30,4.5,3.7],[-25,22.75,30,4.5,3.7],[24.25,-14,4.5,21,3.7],[24.25,12.25,4.5,22.5,3.7],[-.75,-10.5,4.5,7,3.5],[5.25,10,4.5,6,3.5],[-27,-13.5,8,7,3.8],[30,12,7,6,3.8],[-20.75,-9,4.5,18,3.7],[-20.75,12,4.5,17,3.7],[0,-26.2,20,7.4,5.4],[-1,27,18,6,5.4]],
-  labels:[['블루 베이스',-41,-3,-28,15],['레드 베이스',29,-15,41,3],['야적장',-16,-7,18,7],['A 사이트',-10,-30,16,-14],['B 사이트',-10,13,14,30],['A 직통',-40,-24,-10,-19.5],['B 직통',-40,20.5,-10,25],['A 롱',16,-29,38,-24.5],['B 롱',14,23.5,38,28],['정비실',-31,-17,-23,-10],['검수장',26.5,9,33.5,15]],
-  props:[['barrel',-39.6,13.6],['barrel',-38.8,14],['barrel',39.6,-13.8],['barrel',38.9,-14.2],['pallet',-33,13],['pallet',32,-9],['barrel',14.8,-16],['barrel',12.8,28.8]],
-  signs:[{t:'항만 터미널',s:'PORT TERMINAL 03',x:-41,z:6,ry:Math.PI/2},{t:'A',s:'SITE',x:3,z:-29.95,ry:0,small:1},{t:'B',s:'SITE',x:2,z:29.95,ry:Math.PI,small:1}]});
+/* 거울 복사 */
+function mirrorMap(m){if(!m.sym)return;const X=m.sym==='x',ON=v=>Math.abs(v)<.01,R=s=>String(s).replace(/블루/g,'레드').replace(/BLUE/g,'RED'),SW={cont1:'cont3',cont3:'cont1'};
+ const rect=([a,c,b,d,...e])=>X?[-b,c,-a,d,...e]:[a,-d,b,-c,...e];const ctr=([a,c,b,d])=>X?a+b:c+d;
+ m.walk=m.walk.concat(m.walk.map(rect));const cov=m.cov.concat(m.cov.filter(r=>!ON(ctr(r))).map(rect));m.roofs=cov.map(([a,c,b,d,h])=>[(a+b)/2,(c+d)/2,b-a+.3,d-c+.3,h]);
+ const pt=(p,i)=>{const q=p.slice(),k=X?i:i+1;q[k]=-q[k];return q};
+ m.boxes=m.boxes.concat(m.boxes.filter(b=>!ON(b[X?0:1])).map(b=>{const q=pt(b,0);q[5]=SW[q[5]]||q[5];return q}));
+ m.labels=m.labels.concat(m.labels.filter(l=>!ON(ctr(l.slice(1)))).map(l=>[R(l[0]),...rect(l.slice(1))]));
+ m.props=m.props.concat(m.props.filter(p=>!ON(p[X?1:2])).map(p=>pt(p,1)));
+ m.signs=m.signs.filter(s=>!s.skip);m.signs=m.signs.concat(m.signs.filter(s=>!ON(X?s.x:s.z)).map(s=>({...s,t:R(s.t),s:R(s.s),x:X?-s.x:s.x,z:X?s.z:-s.z,ry:X?-s.ry:Math.PI-s.ry})))}
+for(const m of MAPS)mirrorMap(m);
 /* 벽 파내기: 사각형 통로만큼 벽 상자를 잘라 냄 */
 function carveWalls(m,rects){for(const[a,c,b,d]of rects){const out=[];for(const q of m.boxes){const[x,z,w,l,h,mt,y=0]=q;if(mt!=='wall'||y){out.push(q);continue}const x0=x-w/2,x1=x+w/2,z0=z-l/2,z1=z+l/2;if(b<=x0+.01||a>=x1-.01||d<=z0+.01||c>=z1-.01){out.push(q);continue}
    const add=(u0,v0,u1,v1)=>{if(u1-u0>.05&&v1-v0>.05)out.push([(u0+u1)/2,(v0+v1)/2,u1-u0,v1-v0,h,'wall'])};add(x0,z0,x1,Math.max(z0,c));add(x0,Math.min(z1,d),x1,z1);const p=Math.max(z0,c),r=Math.min(z1,d);add(x0,p,Math.max(x0,a),r);add(Math.min(x1,b),p,x1,r)}m.boxes=out}}
@@ -646,7 +668,7 @@ MAPS.push({id:'range',hidden:1,name:'사격 연습장',size:[40,72],spawn:{b:[0,
   [0,-14,40,10,.4,'wall',3],[0,-9.2,40,.25,.45,'crate',3.4],...[-15,-5,5,15].map(x=>[x,-14,.6,.6,3,'wall']),
   [-17,5,6,20,.4,'wall',3],[17,5,6,20,.4,'wall',3],[-14.2,5,.25,20,.45,'crate',3.4],[14.2,5,.25,20,.45,'crate',3.4],...[-2,12].flatMap(z=>[[-17,z,.6,.6,3,'wall'],[17,z,.6,.6,3,'wall']])],
  roofs:[[0,30.5,40,12,4.4]],labels:[['사대',0,28,0,28],['10m',0,12,0,12],['30m',0,-8,0,-8],['50m',0,-28,0,-28],['2층',0,-14,0,-14]],props:[],signs:[]});
-MAPS.forEach((m,i)=>{if(!m.id)m.id='base'+i});
+MAPS.forEach((m,i)=>{if(!m.id)m.id='bal'+i});
 for(const m of MAPS){if(!m.rooms)continue;m.roofs=m.roofs||[];const T=.5;
  for(const[nm,x0,z0,x1,z1,h,sd]of m.rooms){const side=(k,a0,a1,fixed,horiz)=>{if(sd[k]==='x')return;const doors=(sd[k]||[]).slice().sort((p,q)=>p[0]-q[0]);let c=a0;for(const[d0,d1]of[...doors,[a1,a1]]){if(d0-c>.05){const mid=(c+d0)/2,len=d0-c+T;m.boxes.push(horiz?[mid,fixed,len,T,h,'wall']:[fixed,mid,T,len,h,'wall'])}c=d1}};
   side('n',x0,x1,z0,1);side('s',x0,x1,z1,1);side('w',z0,z1,x0,0);side('e',z0,z1,x1,0);m.roofs.push([(x0+x1)/2,(z0+z1)/2,x1-x0+T,z1-z0+T,h])}}
@@ -654,12 +676,6 @@ const SLOTS=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2],[3.6,0]
 const ROUND_MS=120000,FREEZE_MS=3500,BOMB_MS=40000,END_MS=4500,PLANT_S=3,DEFUSE_S=5;
 
 /* ================= 렌더러 ================= */
-MAPS[0].posts=[];
-MAPS[0].props=[['barrel',-34,-6.8],['barrel',-33.2,-7.2],['barrel',34,6.9],['barrel',33.3,7.3],['pallet',-26,2],['pallet',26,-2],['barrel',4.2,-13],['barrel',-14.2,26],['pallet',-15,-14],['barrel',18.8,-15],['barrel',18.8,15.5]];
-MAPS[0].signs=[{t:'제7 군수기지',s:'DEPOT 07',x:-35,z:4,ry:Math.PI/2},{t:'제7 군수기지',s:'DEPOT 07',x:35,z:-4,ry:-Math.PI/2},{t:'A',s:'SITE',x:-9,z:-26.95,ry:0,small:1},{t:'B',s:'SITE',x:-6,z:26.95,ry:Math.PI,small:1}];
-MAPS[1].posts=[];
-MAPS[1].props=[['barrel',-38.5,34.5],['barrel',-37.7,34.6],['barrel',-38.4,33.7],['pallet',-37.5,29],['barrel',20,33],['barrel',20.8,33.4],['barrel',25,4.5],['pallet',33,30],['pole',-39.2,35.2],['pole',39.2,35.2],['barrel',-35,-33],['barrel',-34.2,-33.2]];
-MAPS[1].signs=[{t:'북문 물류창고',s:'NORTH GATE DEPOT',x:20,z:2,ry:0},{t:'A',s:'SITE',x:-30.5,z:-34,ry:0,small:1},{t:'롱',s:'LONG',x:15,z:-4,ry:0,small:1},{t:'숏',s:'SHORT',x:1.5,z:-16,ry:0,small:1}]
 const canvas=$('gl');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',stencil:false});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
@@ -2008,7 +2024,7 @@ function bombExplodeLocal(){const p=new V3(G.bx,.3,G.bz);explosionFX(p,true);pla
 
 /* ================= 플레이어 입력 ================= */
 let buyOpen=false;
-function buyLeft(){if(MODE!=='game')return-1;if(NETMODE==='range')return 99;if(!me.alive)return 99;const sp=MAPS[curMap].spawn[me.team];if(Math.hypot(me.pos.x-sp[0],me.pos.z-sp[1])>9)return-1;if(G.ph==='f')return 20;if(G.ph==='l'){const el=ROUND_MS-(G.endAt-now());return el<20000?Math.ceil((20000-el)/1000):-1}return-1}
+function buyLeft(){if(MODE!=='game')return-1;if(NETMODE==='range')return 99;if(!me.alive)return 99;const sp=spawnOf(me.team);if(Math.hypot(me.pos.x-sp[0],me.pos.z-sp[1])>9)return-1;if(G.ph==='f')return 20;if(G.ph==='l'){const el=ROUND_MS-(G.endAt-now());return el<20000?Math.ceil((20000-el)/1000):-1}return-1}
 function openBuy(){if(buyLeft()<0){flashHint('베이스 안에서, 라운드 시작 20초 안에만 무기를 바꿀 수 있어요');return}buyOpen=true;renderBuy();$('buy').hidden=false;try{document.exitPointerLock()}catch(e){}}
 function closeBuy(relock){if(!buyOpen)return;buyOpen=false;$('buy').hidden=true;if(relock)lockPointer()}
 function renderBuy(){const cell=(i,g)=>{const w=W[i],on=g==='p'?(me.alive?me.prim:me.loadP)===i:(me.alive?me.sec:me.loadS)===i;return`<button class="bw" data-bi="${i}" data-bg="${g}" aria-pressed="${on}"><img src="${ICONS[i]||''}" alt=""><b>${esc(w.n)}</b><small>${w.c==='SR'?'저격':w.c==='SG'?'샷건':w.c==='SMG'?'SMG':w.c==='MG'?'기관총':w.c==='PT'?'권총':'AR'} · 위력 ${w.d*(w.pel||1)}${w.auto?' · 연사':''}</small></button>`};
@@ -2226,7 +2242,9 @@ function flashHit(kill,head){hitmT=kill?.42:.3;hitmP=kill?1.9:head?1.6:1.35;$('h
 let hsT=0;function showHS(kill){const e=$('hsTxt');e.textContent=kill?'HEADSHOT KILL':'HEADSHOT';hsT=1.1}
 
 /* ================= 스폰 ================= */
-function spawnPoint(team,slot){const m=MAPS[curMap],s=m.spawn[team],o=SLOTS[slot%SLOTS.length];return{p:new V3(s[0]+o[0],0,s[1]+o[1]),yaw:s[2]}}
+/* 폭파전은 수비(블루)가 앞에서 출발해 먼저 자리를 잡음 */
+function spawnOf(team){const m=MAPS[curMap];return team==='b'&&G.md==='bomb'&&m.spawnB||m.spawn[team]}
+function spawnPoint(team,slot){const m=MAPS[curMap],s=spawnOf(team),o=SLOTS[slot%SLOTS.length];return{p:new V3(s[0]+o[0],0,s[1]+o[1]),yaw:s[2]}}
 function resetMeForRound(alive){
  const myTeamIds=[myId(),...[...remotes.values()].filter(r=>r.inMatch&&r.team===me.team).map(r=>r.id)].sort();let slot=myTeamIds.indexOf(myId());
  if(NETMODE==='solo')slot=0;const sp=spawnPoint(me.team,slot);me.pos.copy(sp.p);me.yaw=sp.yaw;me.pitch=0;me.vel.set(0,0,0);
@@ -2234,7 +2252,8 @@ function resetMeForRound(alive){
  me.fms=me.fms||{};me.burstN=0;me.meleeT=0;me.nadeAim=false;me.prim=me.loadP;me.sec=me.loadS;if(G.md==='knife'){me.prim=KNIFE;me.sec=KNIFE}else if(G.md==='sniper'){if(W[me.prim].c!=='SR')me.prim=6;me.sec=KNIFE}clearDrops();for(const r of remotes.values())r.takenDrops=null;me.ammo={};for(const i of[me.prim,me.sec])me.ammo[i]={mag:W[i].mag||0,res:W[i].res||0};me.nades={frag:G.md==='bomb'||G.md==='ffa'?1:0,flash:0,smoke:0};me.nadeSel='frag';me.slot=-1;me.prevSlot=1;
  if(alive){me.slot=0;me.wIdx=me.prim;me.switchT=.3;setVM(me.prim)}else setVM(null);
 }
-function resetBotsForRound(){const cnt={b:1,r:1};if(me.team==='b')cnt.b=1;for(const b of ents){const slot=b.team===me.team?cnt[b.team]++:(cnt[b.team]++)-(b.team===me.team?0:1);const sp=spawnPoint(b.team,slot);b.pos.copy(sp.p);b.yaw=sp.yaw;b.pitch=0;b.hp=100;b.dlog={};b.alive=true;b.cr=0;if(b.w0===undefined)b.w0=b.w;b.w=G.md==='knife'?KNIFE:G.md==='sniper'?(W[b.w0].c==='SR'?b.w0:[6,7,22,26][Math.floor(Math.random()*4)]):b.w0;b.mag=W[b.w].mag||1;b.cool=rnd(.2,.6);b.target=null;b.path=null;b.pathT=0;b.blind=0;b.plant=b.def=0;b.post=null;b.hurtT=0;b.mesh.position.copy(b.pos);resetPose(b);b.reloading=0}}
+function resetBotsForRound(){const cnt={b:1,r:1};if(me.team==='b')cnt.b=1;for(const b of ents){const slot=b.team===me.team?cnt[b.team]++:(cnt[b.team]++)-(b.team===me.team?0:1);const sp=spawnPoint(b.team,slot);b.pos.copy(sp.p);b.yaw=sp.yaw;b.pitch=0;b.hp=100;b.dlog={};b.alive=true;b.cr=0;if(b.w0===undefined)b.w0=b.w;b.w=G.md==='knife'?KNIFE:G.md==='sniper'?(W[b.w0].c==='SR'?b.w0:[6,7,22,26][Math.floor(Math.random()*4)]):b.w0;b.mag=W[b.w].mag||1;b.cool=rnd(.2,.6);b.target=null;b.path=null;b.pathT=0;b.blind=0;b.plant=b.def=0;b.post=null;b.via=null;b.viaOk=false;b.rot=null;b.midP=null;b.face=null;b.lastSeen=null;b.alertT=0;b.hurtT=0;b.mesh.position.copy(b.pos);resetPose(b);b.reloading=0}CALL=null}
+/* 수비 무전: 적을 본 사이트로 지원 */let CALL=null;
 
 /* ================= 봇 AI ================= */
 const DIFF=[{sp:.075,re:.75,hs:.04,turn:3.5},{sp:.042,re:.45,hs:.09,turn:5.5},{sp:.022,re:.26,hs:.17,turn:8}];
@@ -2245,10 +2264,16 @@ function huntPoints(){const m=MAPS[curMap];const P=[];for(const t of['b','r'])fo
 function botGoal(b,i){const m=MAPS[curMap];
  if(G.md!=='bomb'){const foes=combatants().filter(c=>c!==b&&(FFA()||c.team!==b.team)&&(c.isMe?me.alive:c.alive));if(foes.length&&(!b.post||Math.hypot(b.post.x-b.pos.x,b.post.z-b.pos.z)<2||Math.random()<.004)){const P=huntPoints();const f=foes[Math.floor(Math.random()*foes.length)];b.post=Math.random()<.55?f.pos.clone().setY(0):P[Math.floor(Math.random()*P.length)].clone()}return b.post||huntPoints()[0]}
  if(b.follow>now()&&me.alive&&b.team===me.team&&G.bm!==1){if(!b.fv||now()-b.fvT>700||!b.fvT){b.fv=new V3(me.pos.x+Math.sin(i*2.1)*1.8,0,me.pos.z+Math.cos(i*2.1)*1.8);b.fvT=now()}return b.fv}
- if(b.team==='r'){if(G.bm===1){if(!b.post)b.post=new V3(G.bx+rnd(-5,5),0,G.bz+rnd(-5,5));return b.post}const s=m.sites[G.rs];if(!b.post)b.post=new V3(s.x+rnd(-1.5,1.5),0,s.z+rnd(-1.5,1.5));return b.post}
- if(G.bm===1)return new V3(G.bx,0,G.bz);
- const s=m.sites[i%m.sites.length];if(!b.post)b.post=new V3(s.x+rnd(-2.5,2.5),0,s.z+rnd(-2.5,2.5));return b.post}
-function updateBots(dt){
+ if(b.team==='r'){if(G.bm===1){if(!b.viaOk){b.viaOk=true;b.post=null}if(!b.post)b.post=new V3(G.bx+rnd(-5,5),0,G.bz+rnd(-5,5));return b.post}const s=m.sites[G.rs];/* 공격 경로를 나눠서 들어감: 절반은 최단, 나머지는 우회로 */if(!b.viaOk){if(!b.via){const o=m.via&&m.via[G.rs];if(!o||Math.random()<.5)b.viaOk=true;else{const q=o[Math.floor(Math.random()*o.length)];b.via=new V3(m.sym==='x'?-q[0]:q[0],0,m.sym==='z'?-q[1]:q[1])}}else if(Math.hypot(b.via.x-b.pos.x,b.via.z-b.pos.z)<2.5)b.viaOk=true;if(!b.viaOk)return b.via}if(!b.post)b.post=new V3(s.x+rnd(-1.5,1.5),0,s.z+rnd(-1.5,1.5));return b.post}
+ if(G.bm===1){if(!b.gB||b.gB.x!==G.bx||b.gB.z!==G.bz)b.gB=new V3(G.bx,0,G.bz);return b.gB}
+ let si=ents.filter(o=>o.team==='b').sort((p,q)=>p.id<q.id?-1:1).indexOf(b);const nB=ents.filter(o=>o.team==='b').length,mid=nB>=3&&si===nB-1&&nB%2===1&&m.sites.length===2;si=(si+G.r)%m.sites.length;if(CALL&&now()-CALL.t<25000&&CALL.s!==si){if(b.rot===null||b.rotC!==CALL.t0){b.rotC=CALL.t0;b.rot=Math.random()<.92?now()+rnd(400,1500):0}if(b.rot&&now()>b.rot)si=CALL.s}else if(mid&&!CALL){const a=m.sites[0],c=m.sites[1];if(!b.midP){const[ci,cj]=freeNear(...cellOf((a.x+c.x)/2+(m.sym==='x'?-9:0),(a.z+c.z)/2+(m.sym==='z'?-9:0)));b.midP=new V3(nav.ox+ci+.5,0,nav.oz+cj+.5)}return b.midP}
+ const s=m.sites[si];if(!b.post||b.postS!==si){b.postS=si;b.face=null;let q=null;for(let k=0;k<12;k++){const a=rnd(0,TAU),r=rnd(2,6.5);q=new V3(s.x+Math.cos(a)*r,0,s.z+Math.sin(a)*r);const[ci,cj]=cellOf(q.x,q.z);if(!nav.g[ci+cj*nav.nx])break}b.post=q}return b.post}
+/* 수비 대기: 적이 들어올 길목을 바라봄 */
+function holdYaw(b){if(b.face===null||b.face===undefined){const m=MAPS[curMap],e=m.spawn[b.team==='b'?'r':'b'],P=astar(b.pos.x,b.pos.z,e[0],e[1]);let q=null;if(P)for(const w of P){if(Math.hypot(w.x-b.pos.x,w.z-b.pos.z)>3&&!walkable(b.pos,w))break;q=w}b.face=q?Math.atan2(-(q.x-b.pos.x),-(q.z-b.pos.z)):b.yaw}return b.face}
+let callT=0;
+/* 수비가 여러 명의 돌격 발소리를 들음: 레드 2명 이상이 한 사이트 근처에 오면 지원 요청 */
+function hearRush(T0){if(G.md!=='bomb'||G.ph!=='l'||G.bm===1||T0-callT<300)return;callT=T0;const S=MAPS[curMap].sites;S.forEach((s,k)=>{const o=S[1-k];let n=0;for(const c of combatants()){if(c.team!=='r'||!c.pos)continue;const d=Math.hypot(c.pos.x-s.x,c.pos.z-s.z);if(d<(MAPS[curMap].hear||28)&&(!o||d<Math.hypot(c.pos.x-o.x,c.pos.z-o.z)-4)&&(c._spd||0)>2.6)n++}if(n>=2&&(!CALL||CALL.s!==k))CALL={s:k,t0:T0,t:T0};else if(n>=2)CALL.t=T0})}
+function updateBots(dt){hearRush(now());
  const D=DIFF[diff];const T0=now();for(const c of combatants()){const p=c.pos;if(!p)continue;if(c._lp){const sp=Math.hypot(p.x-c._lp.x,p.z-c._lp.z)/Math.max(dt,.001);c._spd=(c._spd||0)*.8+Math.min(sp,12)*.2;c._lp.copy(p)}else c._lp=p.clone()}
  ents.forEach((b,i)=>{
   const ud=b.mesh.userData;
@@ -2256,7 +2281,7 @@ function updateBots(dt){
   b.cool-=dt;b.blind-=dt;b.hurtT-=dt;b.think-=dt;b.pathT-=dt;b.strafeT-=dt;
   if(b.reloading>0){b.reloading-=dt;if(b.reloading<=0)b.mag=W[b.w].mag}
   if(b.think<=0){b.think=.18;let best=null,bd=1e9;for(const c of combatants()){if((!FFA()&&c.team===b.team)||c===b||(c.isMe?!me.alive:!c.alive))continue;const d=c.pos.distanceTo(b.pos);if(d<bd&&botSees(b,c)){best=c;bd=d}}
-   if(best){if(!b.target||b.target.id!==best.id)b.react=D.re*rnd(.8,1.3);b.target=best}else if(b.target){b.lastSeen=b.target.pos.clone();b.target=null}
+   if(best){if(!b.target||b.target.id!==best.id){const hold=b.team==='b'&&G.md==='bomb'&&G.bm!==1&&(b._spd||0)<1.2;b.react=D.re*rnd(.8,1.3)*(hold?.55:1);/* 자리 잡은 수비는 앉아서 버티며 쏨 */if(hold)b.holdT=T0+2600}b.target=best;if(b.team==='b'&&G.md==='bomb'){const S=MAPS[curMap].sites;let k=0,kd=1e9;S.forEach((s,q)=>{const d=Math.hypot(s.x-best.pos.x,s.z-best.pos.z);if(d<kd){kd=d;k=q}});if(kd<20){if(!CALL||CALL.s!==k)CALL={s:k,t0:T0,t:T0};else CALL.t=T0}}}else if(b.target){b.lastSeen=b.target.pos.clone();b.target=null}
    if(b.hurtT>0&&b.hurtBy&&(!b.target||b.target.id!==b.hurtBy)){const a=entById(b.hurtBy);if(a&&a.pos&&(a.isMe?me.alive:a.alive!==false)){const da=a.pos.distanceTo(b.pos);if(!b.target||da<b.target.pos.distanceTo(b.pos)*1.3||!botSees(b,b.target)){b.target=null;b.alertP=a.pos.clone();b.alertT=T0+1800;b.react=D.re*.6}}}
    if(!b.target){let hp=null,hd=1e9;for(const c of combatants()){if((!FFA()&&c.team===b.team)||c===b||(c.isMe?!me.alive:!c.alive)||!c.pos)continue;const d=c.pos.distanceTo(b.pos);const fired=T0-((c.isMe?me.lastShot:c.lastFire)||0)<500;const rad=fired?38:(c._spd||0)>3.4&&!c.cr?15:(c._spd||0)>1?4:0;if(d<rad&&d<hd){hd=d;hp=c.pos.clone()}}
     if(hp){b.alertP=hp;b.alertT=T0+1500}else if(!(b.alertT>T0)&&!(b.glanceT>T0)&&Math.random()<.18*.18*D.turn/6){const f=new V3(Math.sin(b.yaw),0,Math.cos(b.yaw));b.alertP=b.pos.clone().addScaledVector(f,4).add(new V3(rnd(-2,2),0,rnd(-2,2)));b.alertT=T0+700;b.glanceT=T0+rnd(4000,8000)}}}
@@ -2268,23 +2293,23 @@ function updateBots(dt){
    const kn=W[b.w].c==='KN',td=b.target.pos.distanceTo(b.pos);
    if(kn){if(!frozen&&G.ph!=='e'&&td<1.9&&b.cool<=0&&Math.abs(dd)<.5){b.cool=rnd(.55,.85);b.lastFire=now();play('knife',b.pos,.7);const hd=Math.random()<D.hs*.6;const tg=b.target;if(tg.isMe)hurtSelf(hd?100:50,b.id,KNIFE,hd);else dealDamage(tg,hd?100:50,b.id,KNIFE,hd)}}
    else if(!frozen&&G.ph!=='e'&&b.react<=0&&b.cool<=0&&Math.abs(dd)<.2&&b.reloading<=0)botFire(b,D);
-   if(kn&&!frozen){const dx=b.target.pos.x-b.pos.x,dz=b.target.pos.z-b.pos.z,l=Math.hypot(dx,dz)||1;if(l>1.3){mx=dx/l;mz=dz/l}spd*=1.05}else if(W[b.w].c!=='SR'){if(b.strafeT<=0){b.strafe=Math.random()<.5?-1:1;b.strafeT=rnd(.4,1.1);b.cr=Math.random()<.25?1:0}const rx=Math.cos(b.yaw),rz=-Math.sin(b.yaw);mx=rx*b.strafe;mz=rz*b.strafe;spd*=.6}else b.cr=0;
+   if(kn&&!frozen){const dx=b.target.pos.x-b.pos.x,dz=b.target.pos.z-b.pos.z,l=Math.hypot(dx,dz)||1;if(l>1.3){mx=dx/l;mz=dz/l}spd*=1.05}else if(W[b.w].c!=='SR'){if(b.strafeT<=0){b.strafe=Math.random()<.5?-1:1;b.strafeT=rnd(.4,1.1);b.cr=Math.random()<.25?1:0}const rx=Math.cos(b.yaw),rz=-Math.sin(b.yaw);mx=rx*b.strafe;mz=rz*b.strafe;spd*=.6;if(b.holdT>T0){mx=mz=0;b.cr=1}}else b.cr=0;
   }else if(!frozen){b.cr=0;
-   const goal=b.lastSeen&&b.team!=='r'&&G.bm!==1?b.lastSeen:botGoal(b,i);
+   const goal=b.lastSeen&&(G.md!=='bomb'||(b.team==='b'&&!MAPS[curMap].sites.some(q=>Math.hypot(q.x-b.pos.x,q.z-b.pos.z)<14)&&!CALL))&&G.bm!==1?b.lastSeen:botGoal(b,i);
    const near=Math.hypot(goal.x-b.pos.x,goal.z-b.pos.z);
    const m=MAPS[curMap],site=m.sites[G.rs];
    if(G.md==='bomb'&&b.team==='r'&&G.ph==='l'&&G.bm===0&&Math.hypot(site.x-b.pos.x,site.z-b.pos.z)<site.r-.5&&!ents.some(o=>o!==b&&o.plant>0)){b.plant+=dt;if(b.plant>=PLANT_S){b.plant=0;hostEvent('p',b.pos.x,b.pos.z,G.rs,b.team)}if(Math.random()<dt)play('plant',b.pos,.4)}
    else if(b.team==='b'&&G.bm===1&&G.ph==='l'&&Math.hypot(G.bx-b.pos.x,G.bz-b.pos.z)<1.6){b.def+=dt;b.cr=1;if(b.def>=DEFUSE_S){b.def=0;hostEvent('d',0,0,0,b.team)}}
    else if(near>1.2){if(!b.path||b.pathT<=0||b.goalRef!==goal){b.path=astar(b.pos.x,b.pos.z,goal.x,goal.z)||[];b.pathT=2;b.goalRef=goal}
-    while(b.path.length>1&&walkable(b.pos,b.path[1]))b.path.shift();
+    if(!(b.noSm>T0))while(b.path.length>1&&walkable(b.pos,b.path[1]))b.path.shift();
     const wp=b.path[0];if(wp){const dx=wp.x-b.pos.x,dz=wp.z-b.pos.z,l=Math.hypot(dx,dz);if(l<.45)b.path.shift();else{mx=dx/l;mz=dz/l;if(!(b.alertT>T0)){const want=Math.atan2(-dx,-dz);let dd=((want-b.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;b.yaw+=clamp(dd,-4*dt,4*dt)}}}
     if(b.lastSeen&&near<2)b.lastSeen=null}
-   else{if(b.lastSeen)b.lastSeen=null;b.yaw+=Math.sin(now()/1400+i)*dt*.6}
+   else{if(b.lastSeen)b.lastSeen=null;if(G.md==='bomb'&&b.team==='b'&&G.bm!==1){if(!(b.alertT>T0)){const want=holdYaw(b)+Math.sin(now()/1700+i)*.45;let dd=((want-b.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;b.yaw+=clamp(dd,-3*dt,3*dt)}}else b.yaw+=Math.sin(now()/1400+i)*dt*.6}
   }
   if(b.cr&&!b.target)spd*=.45;
   b.vel.x=lerp(b.vel.x,mx*spd,1-Math.exp(-10*dt));b.vel.z=lerp(b.vel.z,mz*spd,1-Math.exp(-10*dt));b.vel.y-=20*dt;
   const before=b.pos.clone();b.air=!moveCollide(b.pos,b.vel,dt,.35,b.cr?1.3:1.8);
-  const mv=before.distanceTo(b.pos)/Math.max(dt,1e-3);if((mx||mz)&&mv<.4){b.stuck+=dt;if(b.stuck>.8){b.path=null;b.pathT=0;b.stuck=0;b.post=null}}else b.stuck=0;
+  const mv=before.distanceTo(b.pos)/Math.max(dt,1e-3);if((mx||mz)&&mv<.4){b.stuck+=dt;if(b.stuck>.45){/* 모서리에 걸림: 현재 칸 중앙으로 빠진 뒤 칸 단위로 이동 */b.stuck=0;b.noSm=T0+1500;const g0=b.goalRef;if(g0&&!b.target){const[ci,cj]=freeNear(...cellOf(b.pos.x,b.pos.z));b.path=[new V3(nav.ox+ci+.5,0,nav.oz+cj+.5),...(astar(b.pos.x,b.pos.z,g0.x,g0.z)||[])];b.pathT=2}else{b.path=null;b.pathT=0}}}else b.stuck=0;
   animSoldier(b,dt,mv);
   if(mv>3){b.stepT=(b.stepT||0)-dt;if(b.stepT<=0){b.stepT=.38;play('step',b.pos,.5)}}
  })}
@@ -2516,7 +2541,7 @@ function upsertRemote(p){const pr=p.presence;let r=remotes.get(p.peer);const tea
  if(Array.isArray(pr.e))for(const e of pr.e){if(!Array.isArray(e))continue;const id=num(e[0]);if(id<=r.lastEv)continue;r.lastEv=id;if(amHost&&r.inMatch&&r.alive)hostEvent(e[1]==='d'?'d':'p',num(e[3]),num(e[4]),num(e[2]),r.team)}
 }
 function elect(){const ids=[myPeer||'~',...remotes.keys()].sort();const adv=ids.filter(id=>id===(myPeer||'~')?amHost:remotes.get(id)&&remotes.get(id).pres.g);const h=adv.length?adv[0]:ids[0];const was=amHost;amHost=h===(myPeer||'~');hostPeer=h;if(was&&!amHost)send(true)}
-function mapIdx(g){if(typeof g.mid==='string'&&g.mid){const k=MAPS.findIndex(m=>m.id===g.mid);if(k>=0)return k;mapMissing=g.mid}return clamp(Math.floor(num(g.map)),0,3)}
+function mapIdx(g){if(typeof g.mid==='string'&&g.mid){const k=MAPS.findIndex(m=>m.id===g.mid);if(k>=0)return k;mapMissing=g.mid}return clamp(Math.floor(num(g.map)),0,4)}
 let mapMissing='';
 function adoptG(g){if(g&&MDS.includes(g.md))G.md=g.md;if(!g||typeof g!=='object')return;const t=now();const ph=['lobby','f','l','e','o'].includes(g.ph)?g.ph:'lobby';
  Object.assign(G,{ph,r:num(g.r),sb:num(g.sb),sr:num(g.sr),bm:num(g.bm),bs:num(g.bs)?1:0,bx:num(g.bx),bz:num(g.bz),map:mapIdx(g),tgt:clamp(num(g.tgt,5),1,9),mt:typeof g.mt==='string'?g.mt.slice(0,12):'',w:g.w==='r'?'r':g.w==='b'?'b':'',st:typeof g.st==='string'?g.st.slice(0,40):'',rs:clamp(Math.floor(num(g.rs)),0,7),endAt:t+num(g.rem),bombAt:t+num(g.brem)})}
