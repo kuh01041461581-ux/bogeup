@@ -339,7 +339,7 @@ body.isTouch #ammo #pips{display:none}
       <kbd>T (누르고 있기)</kbd><span>큰 지도</span>
       <kbd>Tab</kbd><span>점수판</span>
     </div>
-    <p class="note">벽·바닥 질감과 소품: Poly Haven (CC0). 캐릭터 모델: Microsoft Rocketbox (MIT License, © 2020 Microsoft) 를 바탕으로 수정했습니다.</p>
+    <p class="note">벽·바닥 질감과 소품: Poly Haven, 총기 표면: ambientCG (CC0). 캐릭터 모델: Microsoft Rocketbox (MIT License, © 2020 Microsoft) 를 바탕으로 수정했습니다.</p>
     <p class="note">헤드샷은 어떤 총이든 한 방(샷건은 펠릿당 2.5배). 게임 중엔 전체화면으로 전환돼 Ctrl+W로 탭이 닫히지 않게 막아요. PC 키보드·마우스 전용입니다. 총성 녹음: The Free Firearm Sound Library (CC0).</p>
   </section>
 </div>
@@ -848,7 +848,7 @@ function detailize(mat){if(!GQ_HI||!mat.isMeshStandardMaterial)return;const U={u
  mat.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);sh.fragmentShader='uniform sampler2D uD;uniform vec3 uDA;uniform float uDK,uPH,uPM;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uPH>.5)roughnessFactor=clamp(texture2D(normalMap,vUv).b,.3,1.);').replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','if(uPH>.5)mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));mapN.xy *= normalScale;')).replace('#include <map_fragment>','#include <map_fragment>\n{vec3 dd=sRGBToLinear(texture2D(uD,vUv)).rgb/max(uDA,vec3(.02));diffuseColor.rgb*=mix(vec3(1.),clamp(dd,0.,2.2),uDK);if(uPH>1.5){/* 큰 얼룩으로 반복 무늬 감추기 */float mv=dot(mapTexelToLinear(texture2D(map,vUv*.173+vec2(.31,.17))).rgb,vec3(.3,.59,.11))+dot(mapTexelToLinear(texture2D(map,vUv*.061+vec2(.7,.4))).rgb,vec3(.3,.59,.11));diffuseColor.rgb*=mix(1.,clamp(mv*.5/uPM,.55,1.5),.42);}}')};mat.needsUpdate=true}
 function setDetail(mat,k,str=.75){if(!GQ_HI||!mat.userData||!mat.userData.det)return;const U=mat.userData.det;if(!k){U.uDK.value=0;return}const t=phTex(k);U.uD.value=t.d;U.uDA.value.copy(t.avg);U.uDK.value=str;mat.normalMap=t.n;mat.normalScale=new THREE.Vector2(1,1);mat.needsUpdate=true}
 /* 맵별 실사 사진 질감(Poly Haven, CC0): [벽, 벽 반복, 바닥, 바닥 반복] */
-const PHO={desert:['dw',1.5,'df',1],ware:['ww',1.6,'wf',1],dock:['kw',2.4,'kf',1.4],rail:['rw',1.6,'rf',1],port:['pw',1.5,'pf',1]},PHOT={};let phoCur='';
+const PHO={desert:['dw',1.5,'df',1],ware:['ww',1.6,'wf',1],dock:['kw',2.4,'kf',1.4],rail:['rw',1.6,'rf',1],port:['pw',1.5,'pf',1],range:['rw',1.6,'wf',1]},PHOT={};let phoCur='';
 function phoLoad(k,rep){const ck=k;k=k.split('#')[0];if(PHOT[ck])return PHOT[ck];const L=new THREE.TextureLoader(),one=u=>new Promise((ok,no)=>L.load(u,ok,undefined,no));return PHOT[ck]=Promise.all([one('tex/p_'+k+'_d.jpg'),one('tex/p_'+k+'_n.jpg')]).then(([d,n])=>{d.encoding=THREE.sRGBEncoding;for(const t of[d,n]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;t.repeat.set(rep,rep)}
  const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(d.image,0,0,16,16);let m=.25;try{const q=g.getImageData(0,0,16,16).data;m=0;for(let i=0;i<q.length;i+=4)m+=.3*Math.pow(q[i]/255,2.2)+.59*Math.pow(q[i+1]/255,2.2)+.11*Math.pow(q[i+2]/255,2.2);m/=256}catch(e){}return{d,n,m}}).catch(()=>{delete PHOT[ck];return null})}
 function phoSet(mat,k,rep,mode,ok,ns=1){phoLoad(k,rep).then(t=>{if(!t||!ok()||!mat.userData.det)return;const U=mat.userData.det;mat.map=t.d;mat.normalMap=t.n;mat.normalScale=new THREE.Vector2(ns,ns);U.uDK.value=0;U.uPH.value=mode;U.uPM.value=t.m;mat.needsUpdate=true})}
@@ -920,7 +920,7 @@ function buildMap(i){applyTheme(MAPS[i]);const PL=[];
    B.metal.box(w,.5,d-.5,x,.55,z,0x2a2d31);B.cont.box(w,h-.7,d,x,.7+(h-.7)/2,z,C3,{wuv:1,ts:2.6,ao:aoFor(0)});B.plain.box(w+.04,.14,d+.04,x,1.5,z,0xe6dfc8);B.plain.box(w-.3,.18,d*.7,x,h+.09,z,0x3a3e44);for(let t=-w/2+1.2;t<w/2-.8;t+=1.7)B.plain.box(1.1,.75,d+.03,x+t,2.35,z,0x9fc4d6,{bright:(Math.abs(t*7|0)%3)?.5:1.5});for(let t=-w/2+1;t<w/2;t+=(w-2)/4-.01)for(const s of[-1,1])B.plain.cyl(.42,.42,.12,14,x+t,.42,z+s*(d/2-.12),0x1f2124,{rx:Math.PI/2});edges.push([x,h/2+.3,z,w,h-.6,d]);continue}
   if(mt==='wall'){B.wall.box(w,h,d,x,y+h/2,z,0xd9dde0,{wuv:1,ts:6,seg:.6,ao:aoFor(y),cf:(px,py)=>y>0?null:py<1.05?DADO:py<1.15&&DADO?DADO2:null});edges.push([x,y+h/2,z,w,h,d]);B.wall.box(w+.12,.14,d+.12,x,y+h+.07,z,0xe6e1d6,{wuv:1,ts:6});
    if(h>=5){const long=w>d;const L=long?w:d;for(let t=-L/2+3;t<L/2-1;t+=6){const px=long?x+t:x,pz=long?z:z+t;B.wall.box(long?.6:w+.24,h,long?d+.24:.6,px,y+h/2,pz,0xd9dde0,{wuv:1,ts:6,seg:.6,ao:aoFor(0)})}}}
-  else if(mt==='crate'){if(h>=1.4)edges.push([x,y+h/2,z,w,h,d]);B.crate.box(w,h,d,x,y+h/2,z,0xffffff,{ao:aoFor(y),vary:.1})}
+  else if(mt==='crate'){if(h>=1.4)edges.push([x,y+h/2,z,w,h,d]);{/* 긴 상자는 정사각에 가깝게 나눠 무늬가 늘어나지 않게 */const nx_=Math.max(1,Math.round(w/Math.max(h,.7)/1.5)),nz_=Math.max(1,Math.round(d/Math.max(h,.7)/1.5));for(let a=0;a<nx_;a++)for(let c=0;c<nz_;c++)B.crate.box(w/nx_,h,d/nz_,x-w/2+(a+.5)*w/nx_,y+h/2,z-d/2+(c+.5)*d/nz_,0xffffff,{ao:aoFor(y),vary:.1})}}
   else{const c=CONTC[mt];B.cont.box(w,h,d,x,y+h/2,z,c,{wuv:1,ts:2.6,ao:aoFor(y),vary:.06});const long=w>d;
    for(const sg of[-1,1]){if(long)B.door.box(.02,h-.04,d-.04,x+sg*(w/2+.011),y+h/2,z,c,{ao:aoFor(y)});else B.door.box(w-.04,h-.04,.02,x,y+h/2,z+sg*(d/2+.011),c,{ao:aoFor(y)})}
    for(const[cx,cz]of[[x-w/2+.08,z-d/2+.08],[x+w/2-.08,z-d/2+.08],[x-w/2+.08,z+d/2-.08],[x+w/2-.08,z+d/2-.08]])B.plain.box(.18,h+.02,.18,cx,y+h/2,cz,0x2e2e2e,{ao:aoFor(y)})}}
@@ -1494,7 +1494,7 @@ const decalTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.hei
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANISO;return t})();
 const VM_MAT={
  decal:SM({color:0xffffff,map:decalTex,transparent:true,alphaTest:.25,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,metalness:.2,roughness:.6}),
- steel:SM({color:0xffffff,map:metalTex,roughnessMap:metalTex,metalness:.5,roughness:.52,normalMap:brushed,normalScale:new THREE.Vector2(.18,.18),envMapIntensity:.85}),
+ steel:SM({color:0xffffff,map:metalTex,roughnessMap:metalTex,metalness:.5,roughness:.52,normalMap:brushed,normalScale:new THREE.Vector2(.14,.14),envMapIntensity:1.25}),
  bright:SM({color:0xffffff,map:metalTex,metalness:.62,roughness:.36,normalMap:brushed,normalScale:new THREE.Vector2(.12,.12),envMapIntensity:.55}),
  poly:SM({color:0xffffff,map:polyTex,metalness:0,roughness:.84,normalMap:stipple,normalScale:new THREE.Vector2(.3,.3),envMapIntensity:.4}),
  rubber:SM({color:0xffffff,metalness:0,roughness:.95,envMapIntensity:.3}),
@@ -1507,33 +1507,34 @@ const VM_MAT={
 };
 /* 가늠자 투시: 조준 시 화면 중앙의 가늠좌(눈 가까운 부분)를 구멍/홈 모양으로 잘라 가늠쇠와 표적이 보이게 */
 /* 총기 표면: 모서리 까짐·긁힘·때·금속결·폴리머 돌기·나뭇결을 위치 기반으로 만들어 냄 */
-const GUNSH=(sh,ty)=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aW;varying vec3 vAW,vGP,vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAW=aW;vGP=position;vGN=normal;');
+const GUNT=(()=>{const L=new THREE.TextureLoader(),t=u=>{const q=L.load(u);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.anisotropy=ANISO;return q};return{m:{value:t('tex/gun_m.jpg')},w:{value:t('tex/gun_w.jpg')}}})();
+const GUNSH=(sh,ty)=>{sh.uniforms.uGT=GUNT.m;sh.uniforms.uGW=GUNT.w;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aW;varying vec3 vAW,vGP,vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAW=aW;vGP=position;vGN=normal;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vAW,vGP,vGN;
+ varying vec3 vAW,vGP,vGN;uniform sampler2D uGT,uGW;
  float g3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
  float gn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(g3(i),g3(i+vec3(1,0,0)),f.x),mix(g3(i+vec3(0,1,0)),g3(i+vec3(1,1,0)),f.x),f.y),mix(mix(g3(i+vec3(0,0,1)),g3(i+vec3(1,0,1)),f.x),mix(g3(i+vec3(0,1,1)),g3(i+vec3(1,1,1)),f.x),f.y),f.z);}
  float gfb(vec3 p){return gn(p)*.55+gn(p*2.3+7.)*.3+gn(p*5.1+3.)*.15;}
  float gH=0.,gR=0.,gMt=0.;`)
  .replace('#include <color_fragment>',`#include <color_fragment>
  if(vAW.z>.5){vec3 p=vGP,an=abs(vGN);float px=max(length(dFdx(p)),length(dFdy(p))),fine=clamp(1.3-px*1100.,0.,1.),mid=clamp(1.4-px*260.,0.,1.);
-  vec2 q=an.x>an.y&&an.x>an.z?p.zy:(an.y>an.z?p.zx:p.xy);float ao=smoothstep(.36,.95,vAW.x),f1=gfb(p*38.),f2=gfb(p*95.+11.);
+  vec2 q=an.x>an.y&&an.x>an.z?p.zy:(an.y>an.z?p.zx:p.xy);float ao=smoothstep(.36,.95,vAW.x),f1=gfb(p*38.),f2=gfb(p*95.+11.);/* 실사 표면 자료: r 긁힘, g 손때·얼룩, b 까짐 */vec3 T=texture2D(uGT,q*4.4+vec2(an.y*.37,an.x*.21)).rgb,T2=texture2D(uGT,q.yx*1.7+.37).rgb;float sm=mix(T.g,T2.g,.45);
   vec3 c=diffuseColor.rgb;`+(ty===2?`
-  float ring=gn(vec3(p.x*210.,p.y*210.+gn(p*9.)*5.,p.z*7.)),pore=gn(vec3(q.x*70.,q.y*1500.,3.)),fl=gn(vec3(p.xy*46.,p.z*5.+4.));
-  c*=mix(.52,1.28,ring*.6+fl*.4);c*=1.-smoothstep(.72,.9,pore)*.45*mid;c=mix(c,c*vec3(.62,.5,.42),smoothstep(.55,.8,f1)*.55);
-  float dent=smoothstep(.80,.86,gn(p*vec3(130.,130.,60.)+21.));c=mix(c,c*1.55+.015,dent*.35*mid);
-  float w=smoothstep(.12,.55,vAW.y*(.45+1.1*f2));c=mix(c,vec3(.36,.22,.12),w*.55);
-  gH=(ring*.00009-smoothstep(.72,.9,pore)*.0001*fine-dent*.00014);gR=.50+.22*f2+.2*(1.-ao);`:ty===1?`
-  float peb=gn(p*1150.)*.6+gn(p*2300.+5.)*.4;c*=mix(.80,1.22,f1);c*=mix(1.,.80+.42*peb,fine);
-  float scf=smoothstep(.62,.80,gn(vec3(q.x*16.,q.y*90.,7.))*.6+f2*.4);c=mix(c,c*1.7+.012,scf*.38);
-  float scr=smoothstep(.955,.985,gn(vec3(q.x*22.+q.y*60.,q.y*640.-q.x*150.,2.)))*smoothstep(.45,.62,f1);c=mix(c,vec3(.115),scr*.6*mid);
-  float w=smoothstep(.10,.45,vAW.y*(.32+1.3*f2));c=mix(c,vec3(.20,.20,.205),w*.7);
-  gH=peb*.00016*fine-scr*.00006;gR=.70+.18*peb-.16*w-.10*scf+.12*(1.-ao);`:`
-  float grain=gn(vec3(q.x*60.,q.y*1900.,1.)),spk=gn(p*900.);c*=mix(.72,1.30,f1);c*=mix(1.,.86+.28*spk,fine);
-  float s1=smoothstep(.950,.985,gn(vec3(q.x*26.+q.y*40.,q.y*760.-q.x*90.,2.))),s2=smoothstep(.960,.988,gn(vec3(q.x*420.+q.y*300.,q.y*36.-q.x*22.,9.)));float sc=max(s1,s2*.8)*smoothstep(.36,.55,f1)*mid;
-  float hold=smoothstep(.56,.74,gfb(p*17.+31.));c=mix(c,c*1.55+.02,hold*.30);
-  float w=smoothstep(.06,.34,vAW.y*(.30+1.35*f2));vec3 bare=vec3(.50,.50,.505)*(.7+.6*grain);c=mix(c,bare,clamp(w*.92+sc*.55,0.,1.));
+  vec3 wd=texture2D(uGW,q*vec2(2.6,3.4)+vec2(.13,an.x*.4)).rgb;wd=wd*wd/vec3(.176,.062,.0135)*vec3(1.,1.,.9);float pore=1.-smoothstep(.12,.5,wd.g);
+  c*=mix(vec3(1.),clamp(wd,0.,2.6),.82)*mix(.82,1.18,f1);
+  float dent=smoothstep(.45,.9,T.b),scr=smoothstep(.30,.85,T.r)*mid;c=mix(c,c*.45,dent*.45);c=mix(c,c*1.7+.02,scr*.35);
+  float w=smoothstep(.10,.50,vAW.y*(.35+1.1*T2.g));c=mix(c,vec3(.33,.19,.095)*(.7+.6*wd.r),w*.55);
+  gH=-pore*.00006*fine-dent*.00016-scr*.00007;gR=.27+.30*sm+.16*w+.10*pore+.2*(1.-ao);`:ty===1?`
+  float peb=gn(p*1150.)*.6+gn(p*2300.+5.)*.4;c*=mix(.84,1.16,f1);c*=mix(1.,.80+.42*peb,fine);
+  float scf=smoothstep(.42,.80,T2.b*.6+sm*.5);c=mix(c,c*1.5+.012,scf*.35);
+  float scr=smoothstep(.28,.80,T.r)*smoothstep(.30,.60,T2.g)*mid;c=mix(c,vec3(.13),scr*.42);
+  float w=smoothstep(.10,.45,vAW.y*(.30+1.0*T2.g+.5*T.b));c=mix(c,vec3(.17,.17,.175),w*.6);
+  gH=peb*.00015*fine-scr*.00008;gR=.80-.30*sm+.10*peb-.12*w-.10*scf+.12*(1.-ao);`:`
+  float grain=gn(vec3(q.x*60.,q.y*1900.,1.)),spk=gn(p*900.);c*=mix(.80,1.20,f1);c*=mix(1.,.88+.24*spk,fine);
+  float sc=smoothstep(.26,.80,T.r)*smoothstep(.22,.55,T2.g+.15*vAW.y)*mid,chip=smoothstep(.50,.92,T.b)*smoothstep(.40,.70,T2.g);
+  /* 인산염 피막: 어두운 금속 반사 + 손이 닿는 곳은 반들거림 */c=c*2.1+.030;c=mix(c,c*.72,sm*.5);
+  float w=smoothstep(.06,.34,vAW.y*(.25+1.05*T2.g+.55*T.b));vec3 bare=vec3(.56,.555,.545)*(.75+.5*grain);c=mix(c,bare,clamp(w*.88+sc*.50+chip*.45,0.,1.));
   float rust=smoothstep(.70,.84,gfb(p*60.+77.))*(1.-ao)*.8;c=mix(c,vec3(.115,.055,.028),rust*.5);
-  gH=(spk*.00005+grain*.00004)*fine-sc*.00008;gR=.50+.24*f2-.18*w-.14*sc-.10*hold+.26*(1.-ao)+rust*.3;gMt=.35+.45*max(w,sc);`)+`
+  gH=(spk*.00005+grain*.00003)*fine-sc*.0001-chip*.00006;gR=.62-.34*sm-.10*w+.06*spk-.06*sc+.24*(1.-ao)+rust*.3;gMt=.82-.6*rust;`)+`
   vec3 dust=vec3(.052,.044,.034);c=mix(c,dust,(1.-ao)*(.25+.45*f1)*.75);diffuseColor.rgb=c*mix(.34,1.,ao);}`)
  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n if(vAW.z>.5)roughnessFactor=clamp(gR,.16,1.);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+(ty===0?' if(vAW.z>.5)metalnessFactor=gMt;':''))
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
