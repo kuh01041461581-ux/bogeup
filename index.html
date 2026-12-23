@@ -1373,11 +1373,15 @@ function opArm(o,sd,wt,qh,pole){const S=o['S'+sd],E=o['E'+sd],Wr=o['W'+sd],b=o['
  b[0].quaternion.copy(qu);b[1].quaternion.copy(qu.clone().invert().multiply(qf));b[2].quaternion.copy(qf.clone().invert().multiply(qh))}
 function opPose(ud){const o=ud.op,hi=ud.det===1,G=opGun(o.key,ud.wi,hi);ud.am.geometry=G.geo;const id=new THREE.Quaternion(),g0=o.G;
  const poleR=o.ER.clone().sub(o.SR),poleL=o.EL.clone().sub(o.SL);
- if(G.c==='PT'||G.c==='KN'||G.c==='GR'||G.c==='C4'){const pt=G.c==='PT',T=new V3(...G.tgt),qR=pt?id:new THREE.Quaternion().setFromEuler(new THREE.Euler(-.35,.1,0));opArm(o,'R',T.clone().add(o.WR.clone().sub(g0).applyQuaternion(qR)),qR,new V3(.5,-1,.25));
-  /* 왼손: 손가락 방향·검지쪽 방향으로 회전 지정 */ const b0=basisQ(new V3(.80,.10,-.48),new V3(-.48,-.05,-.86)),p0=g0.clone().add(new V3(-.022,.026,-o.f0)),put=(f,a,at,pole)=>{const q=basisQ(new V3(...f),new V3(...a)).multiply(b0.clone().invert());opArm(o,'L',new V3(...at).add(o.WL.clone().sub(p0).applyQuaternion(q)),q,pole)};
+ if(G.c==='PT'||G.c==='KN'||G.c==='GR'||G.c==='C4'){const pt=G.c==='PT',T=new V3(...G.tgt);o.T=T;const qR=pt?id:new THREE.Quaternion().setFromEuler(new THREE.Euler(-.35,.1,0));opArm(o,'R',T.clone().add(o.WR.clone().sub(g0).applyQuaternion(qR)),qR,new V3(.5,-1,.25));
+  /* 왼손: 손가락 방향·검지쪽 방향으로 회전 지정 */ const b0=basisQ(new V3(.80,.10,-.48),new V3(-.48,-.05,-.86)),p0=g0.clone().add(new V3(-.022,.026,-o.f0)),put=(f,a,at,pole)=>{const q=basisQ(new V3(...f),new V3(...a)).multiply(b0.clone().invert());const Lw=new V3(...at).add(o.WL.clone().sub(p0).applyQuaternion(q));o.Lw=Lw;o.Lq=q.clone();o.Lp=pole.clone();opArm(o,'L',Lw,q,pole)};
   if(pt)put([.42,.02,-.9],[.05,.95,.1],[T.x-.030,T.y-.022,T.z-.004],new V3(-.6,-1,.1));
   else put([.25,-.35,-.9],[.35,.85,-.2],[-.17,-.36,-.36],new V3(-.7,-.6,.6))}
- else{opArm(o,'R',o.WR.clone(),id,poleR);const f=G.fore?new V3(G.fore[0],G.fore[1]-.052,G.fore[2]+o.f0):new V3();const w=o.WL.clone().add(f);/* 팔이 안 닿으면 총열덮개를 따라 뒤로 */ const mx=(o.EL.distanceTo(o.SL)+o.WL.distanceTo(o.EL))*.985;for(let i=0;i<30&&w.distanceTo(o.SL)>mx;i++)w.z+=.012;opArm(o,'L',w,id,poleL)}}
+ else{opArm(o,'R',o.WR.clone(),id,poleR);const f=G.fore?new V3(G.fore[0],G.fore[1]-.052,G.fore[2]+o.f0):new V3();const w=o.WL.clone().add(f);/* 팔이 안 닿으면 총열덮개를 따라 뒤로 */ const mx=(o.EL.distanceTo(o.SL)+o.WL.distanceTo(o.EL))*.985;for(let i=0;i<30&&w.distanceTo(o.SL)>mx;i++)w.z+=.012;opArm(o,'L',w,id,poleL);o.Lw=w.clone();o.Lq=id.clone();o.Lp=poleL.clone()}}
+const _w1=new V3(),_wp1=new V3();function opReload(ud,on,t){const o=ud.op;if(!o||!o.Lw)return;if(!on){if(o.rlOn){o.rlOn=0;o.back=t}if(o.back&&t-o.back<260){const u=(t-o.back)/260,e=u*u*(3-2*u);_w1.copy(o.last).lerp(o.Lw,e);opArm(o,'L',_w1,o.Lq,o.Lp)}else if(o.back){o.back=0;opArm(o,'L',o.Lw,o.Lq,o.Lp)}return}
+ o.rlOn=1;const w=W[ud.wi]||{},f=rlFam(w),T=ud.rlN*1000,q=((t-ud.rlT)%T)/T,pt=w.c==='PT',G=pt&&o.T?o.T:o.G,M=f==='bull'?[-.04,-.17,.0]:f==='p90'?[-.02,.08,-.02]:pt?[-.005,-.10,.0]:f==='tube'?[-.02,-.08,-.10]:f==='dbl'||f==='clip'||f==='rev'?[-.03,.06,-.08]:[-.03,-.13,-.12],P=[-.20-G.x*.5,-.46-G.y*.2,.12],H=f==='lmg'?[.0,.08,-.06]:pt?[.01,.055,-.05]:[-.01,.055,-.09],
+  K=f==='tube'?(()=>{const n=4,r=(q*n)%1;return r<.4?[P,M,r/.4]:r<.6?[M,M,1]:[M,P,(r-.6)/.4]})():q<.14?['F',M,q/.14]:q<.32?[M,P,(q-.14)/.18]:q<.42?[P,P,1]:q<.60?[P,M,(q-.42)/.18]:q<.66?[M,M,1]:q<.76?[M,H,(q-.66)/.10]:q<.84?[H,[H[0],H[1],H[2]+.07],(q-.76)/.08]:[[H[0],H[1],H[2]+.07],'F',(q-.84)/.16];
+  /* 손목 위치 = 손잡이 기준 위치 + 손바닥→손목 거리 */const at=(k,v)=>k==='F'?v.copy(o.Lw):v.set(G.x+k[0]-.045,G.y+k[1]-.015,G.z+k[2]+.075),e=K[2]*K[2]*(3-2*K[2]);at(K[0],_w1);at(K[1],_wp1);_w1.lerp(_wp1,e);if(!o.last)o.last=new V3();o.last.copy(_w1);opArm(o,'L',_w1,o.Lq,_wp1.set(-.8,-1,.35))}
 function opAttach(root){const ud=root.userData;if(ud.op)return true;const key=opKey(ud.ch||(ud.fem?'f':'m'),ud.team),J=OPD[key];if(!J){opNeed(key);return false}const V=a=>new V3(...a),j=J.J,A=J.A;
  for(const k of['pelvis','chest','head','tL','sL','fL','tR','sR','fR'])ud.m[k].visible=false;if(ud.skin){ud.skin.visible=false;if(ud.skin.parent)ud.skin.parent.remove(ud.skin);if(ud.skin.userData.helm)ud.skin.userData.helm.visible=false;for(const m of ud.skin.userData.gear||[])m.visible=false;ud.skin=null}
  [['L',0],['R',1]].forEach(([s,i])=>{const h=V(j['hip'+s]),k=V(j['kn'+s]),a=V(j['an'+s]);ud.hips[i].position.copy(h);ud.knees[i].position.copy(k.clone().sub(h));ud.ankles[i].position.copy(a.clone().sub(k))});
@@ -1442,7 +1446,7 @@ function poseSoldier(e,dt,mv,air){const ud=e.mesh.userData,t=now(),k=Math.min(1,
  let gy_=0,rv=0;if(e.vel&&mv>.4){const y_=e.yaw||0,fw=-(e.vel.x*Math.sin(y_)+e.vel.z*Math.cos(y_)),sd=e.vel.x*Math.cos(y_)-e.vel.z*Math.sin(y_);if(fw*fw+sd*sd>.16){gy_=-Math.atan2(sd,fw);if(Math.abs(gy_)>1.75){rv=1;gy_-=Math.sign(gy_)*Math.PI}}}
  ud.gy=lerp(ud.gy||0,clamp(gy_,-1.45,1.45)*k,1-Math.exp(-dt*10));
  const rk=clamp((mv-1.9)/2.2,0,1),f0=(rv?-1:1)*p/TAU,GT=(o,w,r)=>lerp(gait(GAIT[w],o),gait(GAIT[r],o),rk);
- const gh=[GT(f0,'hw','hr')*k,GT(f0+.5,'hw','hr')*k],gk=[GT(f0,'kw','kr')*k+.05,GT(f0+.5,'kw','kr')*k+.05],ga=[gait(GAIT.a,f0)*k,gait(GAIT.a,f0+.5)*k];
+ const gh=[GT(f0,'hw','hr')*k,GT(f0+.5,'hw','hr')*k],gk=[GT(f0,'kw','kr')*k+.05,GT(f0+.5,'kw','kr')*k+.05],ga=[gait(GAIT.a,f0)*k,gait(GAIT.a,f0+.5)*k];{const st=(1-k)*(1-c)*(1-pb);gh[0]+=.34*st;gk[0]+=.30*st;gh[1]-=.12*st;gk[1]+=.30*st}
  let hL=lerp(gh[0],KNEEL.hL+sw*.35,c),hR=lerp(gh[1],KNEEL.hR-sw*.35,c),nL=lerp(-gk[0],KNEEL.kL,c),nR=lerp(-gk[1],KNEEL.kR,c);
  /* 골반 높이: 딛고 있는 다리 길이에 맞춰 발이 바닥에 붙게 */
  const exL=.45*Math.cos(gh[0])+.42*Math.cos(gh[0]-gk[0])+.13*Math.max(0,-Math.sin(ga[0])),exR=.45*Math.cos(gh[1])+.42*Math.cos(gh[1]-gk[1])+.13*Math.max(0,-Math.sin(ga[1])),drop=Math.max(exL,exR)-.869;
@@ -1452,21 +1456,21 @@ function poseSoldier(e,dt,mv,air){const ud=e.mesh.userData,t=now(),k=Math.min(1,
  /* 발목: 발바닥이 지면과 평행하게 + 걸음마다 뒤꿈치 착지·앞꿈치 차기 */
  {for(let i=0;i<2;i++){const hh=i?hR:hL,nn=i?nR:nL;let a=-(hh+nn)+ga[i]*(1-c)*(1-pb);if(air&&pb<.5)a=.35;a=lerp(a,.9,pb);ud.ankles[i].rotation.x=lerp(ud.ankles[i].rotation.x,a,1-Math.exp(-dt*32))}}
  /* 골반 흔들림 + 상체 반대 비틀림, 옆걸음 기울기, 호흡 */
- {const tw=Math.sin(p)*.12*k*(1-c*.6)*(1-pb),side=clamp(e.vel?(e.vel.x*Math.cos(e.yaw||0)-e.vel.z*Math.sin(e.yaw||0))/3.4:0,-1,1);ud.pelvis.rotation.set(0,tw+ud.gy*.4*(1-c)*(1-pb),Math.cos(p)*.04*k*(1-pb));
+ {const tw=Math.sin(p)*.12*k*(1-c*.6)*(1-pb),side=clamp(e.vel?(e.vel.x*Math.cos(e.yaw||0)-e.vel.z*Math.sin(e.yaw||0))/3.4:0,-1,1);ud.pelvis.rotation.set(0,tw+ud.gy*.4*(1-c)*(1-pb)-.16*(1-k)*(1-c)*(1-pb),Math.cos(p)*.04*k*(1-pb));
   ud.spine.rotation.set(0,-tw*1.1,-side*.08*k*(1-pb)+Math.cos(p)*-.03*k*(1-pb));const br=Math.sin(t/1000*1.7+ud.ph);ud.spine.scale.set(1+br*.006,1,1+br*.01);}
  const bob=(drop+Math.max(0,Math.sin(2*p+.9))*.022*rk)*(1-c),breath=Math.sin(t/1000*1.7+ud.ph)*.004,pit=clamp(e.pitch||0,-1.1,1.1);
  ud.body.position.set(0,lerp(lerp(0,KNEEL.y,c)+bob,.2,pb),.95*pb);
  ud.body.rotation.set(lerp(.05*k+c*.12-pit*.12,-1.53,pb),Math.sin(p)*.07*k*(1-pb),Math.sin(p)*.025*k*(1-pb));
- const fireK=Math.max(0,1-(t-(e.lastFire||-9e9))/110);let ax=pit*1.12-c*.12;
+ const fireK=Math.max(0,1-(t-(e.lastFire||-9e9))/110);const sp=pit*.24*(1-pb),lg=ud.op&&W[ud.wi]&&!/PT|KN|GR|C4/.test(W[ud.wi].c)?1:0;let ax=pit*1.12-sp-c*.12;
  const sw2=(t-ud.swapT)/420;if(sw2>=0&&sw2<1)ax-=Math.sin(sw2*Math.PI)*1.05;
  const th=(t-(e.throwT||-9e9))/480;if(th>=0&&th<1)ax+=th<.45?1.8*(th/.45):1.8-2.5*((th-.45)/.55);
- if(e.reloading>0||e.rl){ax-=.28;ud.arm.userData.rz=.45}else ud.arm.userData.rz=0;
+ {const on=e.reloading>0||e.rl,w_=W[ud.wi];if(on&&!ud.rlT){ud.rlT=t;ud.rlN=w_&&w_.c==='SG'?w_.rl*4:(w_&&w_.rl||2)}if(!on)ud.rlT=0;const a=ud.rlA=lerp(ud.rlA||0,on?1:0,1-Math.exp(-dt*11));ax-=.20*a;ud.arm.userData.rz=-.26*a;opReload(ud,on,t)}
  const flr=(t-(e.hitT||-9e9))/(e.hitH?360:290),fl=flr>=0&&flr<1?Math.pow(1-flr,1.6)*Math.min(1,flr*14+.35)*1.6*(e.hitP||1):0,flF=(e.hitF===undefined?-1:e.hitF)*fl,flS=(e.hitS||0)*fl;
  ax=lerp(ax,1.48+pit*.5,pb);
- ud.arm.rotation.set(ax+fl*.12,-Math.sin(p)*.05*k*(1-pb),(th>=0&&th<1?-.2:0)+(ud.arm.userData.rz||0));ud.body.rotation.x-=flF*-.2;ud.body.rotation.z-=flS*.16;ud.arm.position.set(0,breath,fireK*.035);
- ud.neck.rotation.set(lerp(pit*.28,.6+pit*.2,pb),-ud.spine.rotation.y*.7,0);ud.head.rotation.set(lerp(pit*.24-c*.05,.6+pit*.15,pb)+flF*(e.hitH?.62:.26),Math.sin(t/1000*.37+ud.ph)*.04*(1-k),-flS*(e.hitH?.5:.2));
+ ud.arm.rotation.set(ax+fl*.12,-Math.sin(p)*.05*k*(1-pb),(th>=0&&th<1?-.2:0)+(ud.arm.userData.rz||0));ud.body.rotation.x-=flF*-.2;ud.body.rotation.z-=flS*.16;ud.arm.position.set(0,breath,fireK*.035);if(lg)ud.arm.position.y+=.030*(1-pb)*(1-(ud.rlA||0)*.7);
+ ud.neck.rotation.set(lerp(pit*.28,.6+pit*.2,pb),-ud.spine.rotation.y*.7,0);{const ck=lg*(1-pb)*(1-(ud.rlA||0))*(e.fire||t-(e.lastFire||-9e9)<1500||e.aim?1:.55);ud.ck=lerp(ud.ck||0,ck,1-Math.exp(-dt*8));ud.head.rotation.set(lerp(pit*.24-c*.05,.6+pit*.15,pb)+flF*(e.hitH?.62:.26)-.10*ud.ck-.20*(ud.rlA||0)*(1-pb),Math.sin(t/1000*.37+ud.ph)*.04*(1-k)-.05*ud.ck,-flS*(e.hitH?.5:.2)-.15*ud.ck)}
  /* 사격 반동: 어깨가 뒤로 밀리고 가슴이 살짝 젖혀짐, 피격 시 몸통 비틀림 */
- ud.shoulder.rotation.set(-fireK*.06,0,0);ud.spine.rotation.x=-fireK*.035+flF*.12;ud.spine.rotation.y+=fl*.26*((e.hitS||.5)>0?1:-1);
+ ud.shoulder.rotation.set(-fireK*.06,0,0);ud.spine.rotation.x=sp-fireK*.035+flF*.12-.05*lg*(1-pb)*(1-c);ud.spine.rotation.y+=fl*.26*((e.hitS||.5)>0?1:-1);
  shUpd(ud,e);const bl_=ud.op&&GQ_HI&&ud.op.shA>.1?.72:1;ud.blob.visible=true;ud.blob.scale.set((.95+c*.25+pb*.15)*bl_,1,(.95+c*.25+pb*1.3)*bl_)}
 function deathAnim(e,dt){const ud=e.mesh.userData;if(!e.deadT){deathKick(e);e.mesh.rotation.order='YXZ';e.dp=e.mesh.position.clone()}e.deadT=(e.deadT||0)+dt;if(!e.fallDir)e.fallDir=Math.random()<.5?1:-1;const a=e.deadT,E=x=>1-Math.exp(-dt*x),fast=e.kh||(e.kl||0)>1.2;
  const kneelK=clamp(a/(fast?.12:.22),0,1);ud.body.position.y=lerp(ud.body.position.y,KNEEL.y*.8*kneelK,E(14));
