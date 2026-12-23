@@ -1287,8 +1287,8 @@ const OPFILL={value:1};const OPSH=(sh,vmA)=>{sh.vertexShader=sh.vertexShader.rep
   vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 kA=cross(sy,normal),kB=cross(normal,sx);float dt=dot(sx,kA);vec3 gd=sign(dt)*(dFdx(H)*kA+dFdy(H)*kB);normal=normalize(abs(dt)*normal-gd);}`);
  sh.uniforms.OPFILL=OPFILL;sh.fragmentShader='uniform float OPFILL;\n#define CSC '+(vmA?'2.0':'1.15')+'\n'+sh.fragmentShader};
 /* ---- 실사 텍스처 몸(Microsoft Rocketbox, MIT 라이선스) ---- */
-const OPTX={};function opTx(key,team){const ck=key+team;if(OPTX[ck])return OPTX[ck];const L=new THREE.TextureLoader(),small=!GQ_HI,T=(u,srgb)=>{const t=new THREE.Texture();if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=GQ_HI?8:2;L.load(u,q=>{let im=q.image;if(small&&im.width>1100){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}t.image=im;t.needsUpdate=true});return t};
- const tm=key.length===2&&key[1]==='b'||key.length===2&&key[1]==='r'?key[1]:team,m=new THREE.MeshStandardMaterial({map:T('mdl/tx_'+key+'_'+tm+'.jpg',1),normalMap:T('mdl/tx_'+key+'_n.jpg'),roughness:1,metalness:0,envMapIntensity:.55,side:THREE.DoubleSide,skinning:true,vertexColors:true});m.normalScale.set(1,1);
+const OPTX={};function opTx(key,team,vm){const ck=key+team+(vm?'v':'');if(OPTX[ck])return OPTX[ck];const L=new THREE.TextureLoader(),small=!GQ_HI,T=(u,srgb)=>{const t=new THREE.Texture();if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=GQ_HI?8:2;L.load(u,q=>{let im=q.image;if(small&&im.width>1100){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}t.image=im;t.needsUpdate=true;if(srgb&&OPTX[ck])OPTX[ck].visible=true});return t};
+ const tm=key.length===2&&key[1]==='b'||key.length===2&&key[1]==='r'?key[1]:team,m=new THREE.MeshStandardMaterial({map:T('mdl/'+(vm?'vt_':'tx_')+key+'_'+tm+'.jpg',1),normalMap:T('mdl/'+(vm?'vt_':'tx_')+key+'_n.jpg'),roughness:1,metalness:0,envMapIntensity:.55,side:THREE.DoubleSide,skinning:!vm,vertexColors:true});m.normalScale.set(1,1);m.visible=false;/* 그림이 오기 전 까맣게 보이지 않게 */if(vm){m.isArm=1;m.color.setScalar(.74);m.envMapIntensity=.4}
  m.onBeforeCompile=sh=>{sh.uniforms.OPFILL=OPFILL;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSl;varying float vSl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSl=aSl;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float OPFILL;varying float vSl;')
   .replace('#include <map_fragment>',`vec4 tn=texture2D(normalMap,vUv);if(vSl>.5&&vSl<1.5){if(tn.b<.42)discard;}
@@ -1296,9 +1296,11 @@ const OPTX={};function opTx(key,team){const ck=key+team;if(OPTX[ck])return OPTX[
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=(vSl>.5&&vSl<1.5)?.62:clamp(tn.b*.98,.34,.96);')
   .replace('mapN.xy *= normalScale;','mapN.xy *= normalScale;mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));if(vSl>.5&&vSl<1.5)mapN=vec3(0.,0.,1.);')
   .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale;mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));if(vSl>.5&&vSl<1.5)mapN=vec3(0.,0.,1.);'))
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(.05+isk*vec3(.09,.055,.045))*OPFILL;')};
- m.customProgramCacheKey=()=>'optx';return OPTX[ck]=m}
-function opBody(key,lv){const ck=key+lv+'x';if(OPG[ck])return OPG[ck];const J=OPD[key],d=J&&J[lv];if(!d)return null;const U=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),n=d.n,P=new Int16Array(U(d.p).buffer),N=new Int8Array(U(d.d).buffer),A=U(d.a),UV=new Uint16Array(U(d.u).buffer),O=U(d.o),SI=U(d.si),SW=U(d.sw);
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(.05+'+(vm?'0.':'isk')+'*vec3(.09,.055,.045))*OPFILL;')};
+ m.customProgramCacheKey=()=>vm?'optv':'optx';return OPTX[ck]=m}
+/* 1인칭 팔: 고른 캐릭터의 실제 손·소매 */
+const VMA={};function vmaNeed(key){if(VMA[key]!==undefined)return;VMA[key]=null;fetch('mdl/va_'+key+'.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VMA[key]=j;for(const k in vmCache)delete vmCache[k];if(typeof me!=='undefined'&&vm)setVM(me.wIdx)}).catch(()=>{delete VMA[key]})}
+function opBody(key,lv,src){const ck=key+lv+'x';if(OPG[ck])return OPG[ck];const J=src||OPD[key],d=J&&J[lv];if(!d)return null;const U=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),n=d.n,P=new Int16Array(U(d.p).buffer),N=new Int8Array(U(d.d).buffer),A=U(d.a),UV=new Uint16Array(U(d.u).buffer),O=U(d.o),SI=U(d.si),SW=U(d.sw);
  const pos=new Float32Array(n*3),nr=new Float32Array(n*3),col=new Float32Array(n*3),uv=new Float32Array(n*2),sl=new Float32Array(n),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
  for(let i=0;i<n;i++){const k=.34+.66*Math.pow(A[i]/255,.8);for(let q=0;q<3;q++){pos[i*3+q]=P[i*3+q]/15000;nr[i*3+q]=N[i*3+q]/127;col[i*3+q]=k;si[i*4+q]=SI[i*3+q];sw[i*4+q]=SW[i*3+q]/255}uv[i*2]=UV[i*2]/65535;uv[i*2+1]=UV[i*2+1]/65535;sl[i]=O[i]}
  const g=new THREE.BufferGeometry(),S=(k,a,z)=>g.setAttribute(k,new THREE.BufferAttribute(a,z));S('position',pos,3);S('normal',nr,3);S('color',col,3);S('uv',uv,2);S('aSl',sl,1);S('skinIndex',si,4);S('skinWeight',sw,4);
@@ -1343,13 +1345,14 @@ function opDet(ud,d){const hi=d===1&&GQ_HI;ud.det=d;ud.op.mesh.geometry=opGeo(ud
 function opRefresh(wi){for(const r of OPWAIT){if(!r.parent){OPWAIT.delete(r);continue}if(r.userData.op&&r.userData.wi===+wi)try{opPose(r.userData)}catch(e){}}}
 const OPRQ={};function opNeed(key){if(OPRQ[key])return;OPRQ[key]=1;try{fetch('mdl/op_'+key+'.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;OPD[key]=j;for(const r of OPWAIT){if(!r.parent){OPWAIT.delete(r);continue}try{opAttach(r)}catch(e){console.warn('op',e)}}}).catch(()=>{OPRQ[key]=0})}catch(e){}}
 for(const key of['mb','mr','fb','fr'])opNeed(key);
-function pickCh(id){LS.ch=id;LS.fem=!!OPCH[chIdx(id)][2];saveLS();const e=$('s_fem');if(e)e.value=id;renderChars();for(const k in vmCache)delete vmCache[k];try{if(vm)setVM(me.wIdx);setupPreview()}catch(x){console.warn(x)}}
+/* 고른 캐릭터의 1인칭 팔은 메뉴에서 미리 받아 둠 */function preArm(){for(const t of['b','r']){const k=opKey(myCh(),t);vmaNeed(k);opTx(k,t,1)}}setTimeout(preArm,1500);
+function pickCh(id){LS.ch=id;LS.fem=!!OPCH[chIdx(id)][2];saveLS();const e=$('s_fem');if(e)e.value=id;renderChars();preArm();for(const k in vmCache)delete vmCache[k];try{if(vm)setVM(me.wIdx);setupPreview()}catch(x){console.warn(x)}}
 let CHIMG=null;function renderChars(){const w=$('chars');if(!w)return;w.textContent='';for(const c of OPCH){const b=document.createElement('button');b.type='button';b.className='chb';b.setAttribute('aria-pressed',c[0]===myCh());const t=(typeof sel!=='undefined'&&sel.team==='r')?'r':'b';if(CHIMG&&CHIMG[c[0]+t]){const i=document.createElement('img');i.src=CHIMG[c[0]+t];i.alt='';b.append(i)}const s=document.createElement('span');s.textContent=c[1];b.append(s);b.onclick=()=>pickCh(c[0]);w.append(b)}}
 setTimeout(()=>{renderChars();fetch('mdl/chars.json').then(r=>r.ok?r.json():null).then(j=>{CHIMG=j;renderChars()}).catch(()=>{})},0);
 /* 1인칭 팔 */
 let VMARM=null;try{fetch('mdl/vmarm.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VMARM=j;for(const k in vmCache)delete vmCache[k];if(typeof me!=='undefined'&&vm)setVM(me.wIdx)}).catch(()=>{})}catch(e){}
-const VMBEND={L:[.42,.12],R:[.20,.0],P:[.12,.25]};function vmArmGeo(sd,team,m,bend){/* m: 배치 행렬, bend: 손목을 축으로 팔뚝 방향만 돌림 */const g=opGeo('vm',sd,team,VMARM).clone();
- if(bend){const W0=new V3(...VMARM.J['W'+sd]),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(bend[0],bend[1],bend[2]||0,'YXZ')),h=sd==='R'?14:11,P=g.attributes.position,N=g.attributes.normal,I=g.attributes.skinIndex,S=g.attributes.skinWeight,p=new V3(),n=new V3(),id=new THREE.Quaternion(),qq=new THREE.Quaternion();
+const VMBEND={L:[.42,.12],R:[.20,.0],P:[.12,.25]};function vmArmGeo(sd,team,m,bend,AK,AJ){/* m: 배치 행렬, bend: 손목을 축으로 팔뚝 방향만 돌림 */const g=(AJ?opBody('va_'+AK,sd,AJ):opGeo('vm',sd,team,VMARM)).clone();
+ if(bend){const W0=new V3(...(AJ||VMARM).J['W'+sd]),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(bend[0],bend[1],bend[2]||0,'YXZ')),h=sd==='R'?14:11,P=g.attributes.position,N=g.attributes.normal,I=g.attributes.skinIndex,S=g.attributes.skinWeight,p=new V3(),n=new V3(),id=new THREE.Quaternion(),qq=new THREE.Quaternion();
   for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<3;k++)if(I.array[i*4+k]===h)w+=S.array[i*4+k];w=1-w;if(w<=0)continue;qq.copy(id).slerp(q,w);p.fromBufferAttribute(P,i).sub(W0).applyQuaternion(qq).add(W0);P.setXYZ(i,p.x,p.y,p.z);n.fromBufferAttribute(N,i).applyQuaternion(qq);N.setXYZ(i,n.x,n.y,n.z)}}
  g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');g.applyMatrix4(m);return g}
 const blobGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),blobMat=new THREE.MeshBasicMaterial({map:soft,color:0x000000,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
@@ -1696,11 +1699,12 @@ k.grp('mag');  k.P('amber',[[-.16,.04],[.2,.04],[.21,.068],[-.16,.068]],.054,0xf
    if(y0<=ty-.006&&y1>=ty+.006&&u0<=tu-hw*.3&&u1>=tu+hw*.3){const x=(P[i]+P[i+3]+P[i+6])/3;if(x<mx)mx=x}}}
   if(mx<-.01){k.DC(8+wi,hw*2,.0075,mx-.0005,ty,tu,-1,{fr:.6});for(const du of[-hw*1.05,hw*1.05])k.S('steel',.0026,mx+.0004,ty-.014,tu+du,0x4a4d52)}}
  const parts=[];for(const[key,g]of Object.entries(k.B)){if(g.empty)continue;const[m,grp]=key.split('|');parts.push({geo:g.build(),mat:VM_MAT[m],grp:grp||''})}
- for(const[sd,x,y,z]of(VMNOARM?[]:k.arms)||[]){const K=1.1,g0=VMARM.grip,m=new THREE.Matrix4();
+ const AK=opKey(myCh(),team);if(!VMNOARM)vmaNeed(AK);const AJ=VMA[AK]||null,Af=AJ?AJ.f0:.205;
+ for(const[sd,x,y,z]of(VMNOARM?[]:k.arms)||[]){const K=1.1,g0=(AJ||VMARM).grip,m=new THREE.Matrix4();
   if(sd==='R')m.makeTranslation(x,y-(k.pist?.020:w.c==='SG'?.022:0),z+(k.pist?.012:0)).multiply(new THREE.Matrix4().makeScale(K,K,K)).multiply(new THREE.Matrix4().makeTranslation(-g0[0],-g0[1],-g0[2]));
-  else if(sd==='L')m.makeTranslation(x-.022,y-.021,z).multiply(new THREE.Matrix4().makeScale(K,K,K)).multiply(new THREE.Matrix4().makeTranslation(-g0[0]+.022,-g0[1]-.026,-g0[2]+.205));
+  else if(sd==='L')m.makeTranslation(x-.022,y-.021,z).multiply(new THREE.Matrix4().makeScale(K,K,K)).multiply(new THREE.Matrix4().makeTranslation(-g0[0]+.022,-g0[1]-.026,-g0[2]+Af));
   else m.makeTranslation(x-.004,y-.022,z-.004).multiply(new THREE.Matrix4().makeRotationZ(.16)).multiply(new THREE.Matrix4().makeScale(-K,K,K)).multiply(new THREE.Matrix4().makeTranslation(-g0[0],-g0[1],-g0[2]));
-  const g=vmArmGeo(sd==='P'?'R':sd,team,m,(sd==='L'?VMBEND.L:k.pist?VMBEND.P:VMBEND.R));if(sd==='P'){const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}}parts.push({geo:g,mat:VM_MAT.arm,grp:sd==='R'?'':'lh'})}
+  const g=vmArmGeo(sd==='P'?'R':sd,team,m,(sd==='L'?VMBEND.L:k.pist?VMBEND.P:VMBEND.R),AK,AJ);if(sd==='P'){const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}}parts.push({geo:g,mat:AJ?opTx(AK,team,1):VM_MAT.arm,grp:sd==='R'?'':'lh'})}
  let sightO=null;if(k.glb){const r=glbParts(k.glb.n,k.glb.g,k.glb.m);if(r){parts.push(...r.parts);mz=r.mz;sightO=r.sight;k.sightZ=r.sightZ}}
  const R0={parts,mz,pos,rot,grip:k.grip,fore:k.fore,sightO,sightZ:k.sightZ};if(VMNOARM)return R0;vmCache[key]=R0;/* 최근 것만 남기고 그래픽 메모리 반납 */const ks=Object.keys(vmCache);if(ks.length>7)for(const q of ks.slice(0,ks.length-7)){if(typeof me!=='undefined'&&q===me.wIdx+me.team)continue;for(const p of vmCache[q].parts)p.geo.dispose();delete vmCache[q]}return R0}
 let VMNOARM=0;
@@ -1834,7 +1838,7 @@ let optMesh=null;function optHouse(){if(optMesh)return optMesh;const g=new THREE
 /* 기계식 조준기: 가늠쇠 기둥 하나만 또렷하게 (끝 = 탄착점) */
 let postMesh=null;function ironPost(){if(postMesh)return postMesh;const g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:0x101112,metalness:.3,roughness:.6}),H_=.0635;const s=new THREE.Shape([[-.0014,0],[.0014,0],[.0021,-.012],[.0042,-H_],[-.0042,-H_],[-.0021,-.012]].map(p=>new THREE.Vector2(p[0],p[1])));
  const p=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.004,bevelEnabled:false}),M);p.position.z=-.502;g.add(p);const d=new THREE.Mesh(new THREE.CircleGeometry(.0009,16),new THREE.MeshBasicMaterial({color:0xf2f2ea,toneMapped:false}));d.position.set(0,-.0022,-.4975);g.add(d);g.visible=false;vmScene.add(g);return postMesh=g}
-function buildVM(wi,team){const d=vmGeo(wi,team),g=new THREE.Group(),mag=new THREE.Group(),lh=new THREE.Group(),arms=[];g.add(mag);g.add(lh);for(const p of d.parts){const m=new THREE.Mesh(p.geo,p.mat);if(p.mat===VM_MAT.arm){m.userData.arm=1;arms.push(m)}(p.grp==='mag'?mag:p.grp==='lh'?lh:g).add(m)}
+function buildVM(wi,team){const d=vmGeo(wi,team),g=new THREE.Group(),mag=new THREE.Group(),lh=new THREE.Group(),arms=[];g.add(mag);g.add(lh);for(const p of d.parts){const m=new THREE.Mesh(p.geo,p.mat);if((p.mat===VM_MAT.arm||p.mat.isArm)){m.userData.arm=1;arms.push(m)}(p.grp==='mag'?mag:p.grp==='lh'?lh:g).add(m)}
  const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));fl.scale.set(.26,.26,1);fl.position.set(0,.015,d.mz-.06);fl.visible=false;g.add(fl);
  g.position.set(...d.pos);g.rotation.set(...d.rot);g.userData={flash:fl,mag,lh,arms,base:g.position.clone(),rot:g.rotation.clone(),mz:d.mz,foreZ:d.fore?d.fore[2]:-.3};return g}
 
@@ -2783,7 +2787,7 @@ const ICONS={};
 function loadIcons(){fetch('mdl/icons.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)throw 0;for(const k in j)ICONS[k]=j[k];try{renderLoadout()}catch(e){}hudCache.icon=null}).catch(()=>{setTimeout(makeIcons,500)})}
 function makeIcons(){window.__icons=1;try{makeIcons0()}finally{window.__icons=0}}
 function makeIcons0(only){let r2_;try{r2_=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});}catch(e){return}r2_.setSize(240,90,false);r2_.setClearColor(0,0);const wm=new THREE.MeshBasicMaterial({color:0xffffff});
- for(let wi=0;wi<W.length;wi++){if(only!==undefined&&wi!==only)continue;const d=vmGeo(wi,'b');const sc=new THREE.Scene();const g=new THREE.Group();for(const p of d.parts){if(p.mat===VM_MAT.glove||p.mat===VM_MAT.sleeve||p.mat===VM_MAT.decal||p.mat===VM_MAT.arm)continue;g.add(new THREE.Mesh(p.geo,wm))}sc.add(g);
+ for(let wi=0;wi<W.length;wi++){if(only!==undefined&&wi!==only)continue;const d=vmGeo(wi,'b');const sc=new THREE.Scene();const g=new THREE.Group();for(const p of d.parts){if(p.mat===VM_MAT.glove||p.mat===VM_MAT.sleeve||p.mat===VM_MAT.decal||(p.mat===VM_MAT.arm||p.mat.isArm))continue;g.add(new THREE.Mesh(p.geo,wm))}sc.add(g);
   const bb=new THREE.Box3().setFromObject(g);const c=bb.getCenter(new V3()),sz=bb.getSize(new V3());const half=Math.max(sz.z/2/(240/90),sz.y/2)*1.08;const oc=new THREE.OrthographicCamera(-half*240/90,half*240/90,half,-half,.01,10);oc.position.set(c.x+2,c.y,c.z);oc.lookAt(c.x,c.y,c.z);
   r2_.clear();r2_.render(sc,oc);ICONS[wi]=r2_.domElement.toDataURL('image/png')}
  r2_.dispose();try{r2_.forceContextLoss()}catch(e){}}
