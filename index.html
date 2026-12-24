@@ -1462,15 +1462,15 @@ function gait(tb,f){f-=Math.floor(f);const T=GAIT.t;let i=0;while(i<6&&f>=T[i+1]
 /* ================= 감정표현(춤) =================
    모션캡처(Microsoft Rocketbox MIT, CMU mocap)를 뼈 15개의 전역 회전으로 구운 자료를 캐릭터마다의 기준 자세에 맞춰 재생 */
 const EMO={},EK=['P','S','H','tL','kL','aL','tR','kR','aR','uL','fL','hL','uR','fR','hR'];let EMOL=[],EREF=null;
-function emoLoad(){if(emoLoad.p)return emoLoad.p;return emoLoad.p=fetch('mdl/emo.json?3').then(r=>r.ok?r.json():Promise.reject()).then(j=>{for(const c of j.list){const u=b=>new Int16Array(Uint8Array.from(atob(b),x=>x.charCodeAt(0)).buffer);c.Q=u(c.q);c.P=u(c.p);c.N=c.P.length/3;c.T=c.N/20;if(c.m!==undefined&&c.lp&&c.bpm)c.T=Math.max(1,Math.round(c.T*c.bpm/60))*60/c.bpm;delete c.q;delete c.p;EMO[c.id]=c}EMOL=j.list;EREF=j.ref}).catch(()=>{emoLoad.p=null})}
+function emoLoad(){if(emoLoad.p)return emoLoad.p;return emoLoad.p=fetch('mdl/emo.json?4').then(r=>r.ok?r.json():Promise.reject()).then(j=>{for(const c of j.list.concat(j.dead||[])){const u=b=>new Int16Array(Uint8Array.from(atob(b),x=>x.charCodeAt(0)).buffer);c.Q=u(c.q);c.P=u(c.p);c.N=c.P.length/3;c.T=c.N/20;if(c.m!==undefined&&c.lp&&c.bpm)c.T=Math.max(1,Math.round(c.T*c.bpm/60))*60/c.bpm;delete c.q;delete c.p;EMO[c.id]=c}EMOL=j.list;EREF=j.ref}).catch(()=>{emoLoad.p=null})}
 const _eW=EK.map(()=>new THREE.Quaternion()),_eq=new THREE.Quaternion(),_ev=new V3(),_ev2=new V3(),_e0=new THREE.Quaternion();
 function emoStart(ud,id){const o=ud.op;if(!o||!EMO[id])return false;const g=emoB(ud),c=EMO[id];emoStop(ud);let tc=now();if(c.m!==undefined){const M=EMU[c.m];if(!M.on){M.on=1;M.t0=tc;M.seen=tc}else if(c.lp)tc=M.t0}ud.em={id,t0:now(),tc,from:g.map(b=>b.quaternion.clone()),pf:ud.pelvis.position.clone(),sf:ud.spine.position.clone()};ud.am.visible=false;return true}
 function emoB(ud){const o=ud.op;return[ud.pelvis,ud.spine,ud.head,ud.hips[0],ud.knees[0],ud.ankles[0],ud.hips[1],ud.knees[1],ud.ankles[1],...o.bL,...o.bR]}
 function emoStop(ud){if(!ud.em)return;ud.em=null;ud.am.visible=true;if(ud.op&&ud.op.shg)ud.op.shg.visible=true;ud.pelvis.position.set(0,0,0);ud.spine.position.set(0,SPINE,0);for(const b of[ud.pelvis,ud.spine,ud.head,...ud.hips,...ud.knees,...ud.ankles])b.rotation.set(0,0,0);if(ud.op){ud.op.rlOn=0;ud.op.back=0;opPose(ud)}}
 /* 한 프레임 적용. 끝났으면 false */
-function emoPose(ud,t){const E=ud.em,c=E&&EMO[E.id],J=ud.op&&OPD[ud.op.key];if(!c||!J||!J.rb)return false;const el=(t-E.t0)/1000,T=c.T;if(!c.lp&&el>T)return false;let f=((t-E.tc)/1000/T*c.N)%c.N;if(!(f>=0))f=0;const a=f|0,b=(a+1)%c.N,u=c.lp||a<c.N-1?f-a:0,Q=c.Q,P=c.P,hy=J.hipY;
+function emoPose(ud,t){const E=ud.em,c=E&&EMO[E.id],J=ud.op&&OPD[ud.op.key];if(!c||!J||!J.rb)return false;const el=(t-E.t0)/1000,T=c.T;if(!c.lp&&!c.hold&&el>T)return false;let f=c.hold?Math.min(c.N-1.001,el*20):((t-E.tc)/1000/T*c.N)%c.N;if(!(f>=0))f=0;const a=f|0,b=(a+1)%c.N,u=c.lp||a<c.N-1?f-a:0,Q=c.Q,P=c.P,hy=J.hipY;
  for(let k=0;k<15;k++){const i=(a*15+k)*4,j=(b*15+k)*4,r=J.rb[EK[k]],q=_eW[k];q.set(Q[i],Q[i+1],Q[i+2],Q[i+3]).normalize();_eq.set(Q[j],Q[j+1],Q[j+2],Q[j+3]).normalize();q.slerp(_eq,u);q.multiply(_eq.set(-r[0],-r[1],-r[2],r[3]))}
- const g=emoB(ud),S=hy/10000,px=lerp(P[a*3],P[b*3],u)*S,py=lerp(P[a*3+1],P[b*3+1],u)*S,pz=lerp(P[a*3+2],P[b*3+2],u)*S,PR=[-1,-1,1,0,3,4,0,6,7,1,9,10,1,12,13],kf=Math.min(1,el/.28),e=kf*kf*(3-2*kf);
+ const g=emoB(ud),S=hy/10000,px=lerp(P[a*3],P[b*3],u)*S,py=lerp(P[a*3+1],P[b*3+1],u)*S,pz=lerp(P[a*3+2],P[b*3+2],u)*S,PR=[-1,-1,1,0,3,4,0,6,7,1,9,10,1,12,13],kf=Math.min(1,el/(c.hold?.2:.28)),e=kf*kf*(3-2*kf);
  ud.body.position.set(0,0,0);ud.body.rotation.set(0,0,0);ud.neck.rotation.set(0,0,0);ud.shoulder.rotation.set(0,0,0);ud.arm.rotation.set(0,0,0);ud.arm.position.set(0,0,0);ud.spine.scale.set(1,1,1);
  _ev.set(0,hy,J.hipZ||0).applyQuaternion(_eW[0]);const X=px-_ev.x,Y=py-_ev.y,Z=pz-_ev.z;ud.pelvis.position.set(X,Y,Z);_ev2.set(0,SPINE,0).applyQuaternion(_eW[0]);ud.spine.position.set(X+_ev2.x,Y+_ev2.y,Z+_ev2.z);
  for(let k=0;k<15;k++){const w=_eW[k],l=PR[k]<0?_eq.copy(w):_eq.copy(_eW[PR[k]]).conjugate().multiply(w);if(e<1)g[k].quaternion.copy(E.from[k]).slerp(l,e);else g[k].quaternion.copy(l)}
@@ -1561,7 +1561,17 @@ function poseSoldier(e,dt,mv,air){const ud=e.mesh.userData,t=now(),k=Math.min(1,
  /* 사격 반동: 어깨가 뒤로 밀리고 가슴이 살짝 젖혀짐, 피격 시 몸통 비틀림 */
  ud.shoulder.rotation.set(-fireK*.06,0,0);ud.spine.rotation.x=sp-fireK*.035+flF*.12-.05*lg*(1-pb)*(1-c);ud.spine.rotation.y+=fl*.26*((e.hitS||.5)>0?1:-1);
  shUpd(ud,e);if(d<16||MODE!=='game')faceUpd(ud,e);const bl_=ud.op&&GQ_HI&&ud.op.shA>.1?.72:1;ud.blob.visible=true;ud.blob.scale.set((.95+c*.25+pb*.15)*bl_,1,(.95+c*.25+pb*1.3)*bl_)}
-function deathAnim(e,dt){const ud=e.mesh.userData;if(ud.em){emoStop(ud);e.em=null}if(!e.deadT){deathKick(e);e.mesh.rotation.order='YXZ';e.dp=e.mesh.position.clone()}e.deadT=(e.deadT||0)+dt;if(!e.fallDir)e.fallDir=Math.random()<.5?1:-1;const a=e.deadT,E=x=>1-Math.exp(-dt*x),fast=e.kh||(e.kl||0)>1.2;
+/* 쓰러짐: 실제로 넘어지는 사람 동작. 총은 손에서 떨어져 바닥에 구름 */
+const _gq=new THREE.Quaternion(),_ge=new THREE.Euler();
+function gunFall(e,ud){if(e.gd||!ud.am.geometry||!ud.am.visible)return;const g=ud.am.geometry;if(!g.boundingBox)g.computeBoundingBox();const c=g.boundingBox.getCenter(new V3()),G0=new THREE.Group(),m=new THREE.Mesh(g,ud.am.material);ud.am.updateWorldMatrix(true,false);m.position.copy(c).negate();m.castShadow=ud.am.castShadow;G0.add(m);ud.am.matrixWorld.decompose(G0.position,G0.quaternion,G0.scale);G0.position.copy(c).applyMatrix4(ud.am.matrixWorld);
+ _ge.setFromQuaternion(G0.quaternion,'YXZ');const sd=Math.random()<.5?1:-1,q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,_ge.y+(Math.random()-.5)*1.6,sd*Math.PI/2,'YXZ')),h=(g.boundingBox.max.x-g.boundingBox.min.x)/2;(e.mesh.parent||scene).add(G0);e.gd={g:G0,v:new V3((e.hitX||0)*.8+(Math.random()-.5)*.8,.1,(e.hitZ||0)*.8+(Math.random()-.5)*.8),q0:G0.quaternion.clone(),q,h:Math.max(.02,Math.min(.06,h)),t:0,n:0}}
+function gunFallStep(e,dt){const d=e.gd;if(!d||d.n>2)return;d.t+=dt;const p=d.g.position;d.v.y-=9.8*dt;p.addScaledVector(d.v,dt);const k=Math.min(1,d.t/.5);d.g.quaternion.copy(d.q0).slerp(d.q,k*k*(3-2*k));let y=e.pos&&MODE==='game'?groundH(p.x,p.z):0;if(e.pos&&y>e.pos.y+.6)y=e.pos.y;y+=d.h;if(p.y<y&&d.v.y<0){p.y=y;if(!d.n&&MODE==='game')play('bounce',p,.55);d.n++;d.v.y*=-.22;d.v.x*=.35;d.v.z*=.35;if(d.t<.5)d.n=Math.min(d.n,2);if(d.n>2){d.g.quaternion.copy(d.q)}}}
+function gunFallOff(e){if(e.gd){if(e.gd.g.parent)e.gd.g.parent.remove(e.gd.g);e.gd=null}}
+function deathReal(e,dt){const ud=e.mesh.userData;if(!e.deadT){deathKick(e);if(!e.fallDir)e.fallDir=Math.random()<.65?1:-1;const id=(e.fallDir>0?'dieB':'dieF')+(Math.random()<.5?'m':'');gunFall(e,ud);if(!emoStart(ud,id))return false;e.em=null;e.dp=e.mesh.position.clone();e.dR=1}
+ const a=e.deadT=(e.deadT||0)+dt;if(e.kl&&e.dp){const q=e.kl*(1-Math.exp(-a*4.5));e.mesh.position.x=e.dp.x+e.hitX*q;e.mesh.position.z=e.dp.z+e.hitZ*q}
+ const gy=e.pos?groundH(e.mesh.position.x,e.mesh.position.z):0,fy=gy<=(e.pos?e.pos.y:0)+.5?gy:e.pos?e.pos.y:0;e.mesh.position.y=lerp(e.mesh.position.y,fy,1-Math.exp(-dt*9));if(a<2.6)emoPose(ud,now());if(!e.thud&&a>.5){e.thud=1;play('step',e.mesh.position,1.3)}
+ gunFallStep(e,dt);shUpd(ud,e);faceUpd(ud,e,1);ud.blob.visible=false;ud.tag.visible=false;return true}
+function deathAnim(e,dt){const ud=e.mesh.userData;if(e.dR||(!e.deadT&&ud.op&&EMO.dieB)){if(deathReal(e,dt))return;e.dR=0}if(ud.em){emoStop(ud);e.em=null}if(!e.deadT){deathKick(e);e.mesh.rotation.order='YXZ';e.dp=e.mesh.position.clone()}e.deadT=(e.deadT||0)+dt;if(!e.fallDir)e.fallDir=Math.random()<.5?1:-1;const a=e.deadT,E=x=>1-Math.exp(-dt*x),fast=e.kh||(e.kl||0)>1.2;
  const kneelK=clamp(a/(fast?.12:.22),0,1);ud.body.position.y=lerp(ud.body.position.y,KNEEL.y*.8*kneelK,E(14));
  for(let i=0;i<2;i++){ud.hips[i].rotation.x=lerp(ud.hips[i].rotation.x,i?.9:.45,E(10));ud.knees[i].rotation.x=lerp(ud.knees[i].rotation.x,i?-1.5:-.8,E(10))}
  /* 맞은 방향으로 밀리며 넘어짐 */if(e.kl&&e.dp){const q=e.kl*(1-Math.exp(-a*5.5));e.mesh.position.x=e.dp.x+e.hitX*q;e.mesh.position.z=e.dp.z+e.hitZ*q}
@@ -1570,7 +1580,7 @@ function deathAnim(e,dt){const ud=e.mesh.userData;if(ud.em){emoStop(ud);e.em=nul
  if(a>(fast?.04:.14)){const target=e.fallDir*Math.PI/2*.96;e.mesh.rotation.x=lerp(e.mesh.rotation.x,target,E(a<.55?(fast?9:6.5):11));e.mesh.rotation.z=lerp(e.mesh.rotation.z,-(e.fallS||0)*.35,E(6));const gy=e.pos?groundH(e.mesh.position.x,e.mesh.position.z):0;e.mesh.position.y=lerp(e.mesh.position.y,(gy<=(e.pos?e.pos.y:0)+.5?gy:0)+.18,E(7))}
  if(!e.thud&&a>.42){e.thud=1;play('step',e.mesh.position,1.3)}
  shUpd(ud,e);faceUpd(ud,e,1);ud.blob.visible=false;ud.tag.visible=false}
-function resetPose(e){if(e.mesh.userData.em){emoStop(e.mesh.userData);e.em=null}e.deadT=0;e.fallDir=0;e.thud=0;e.kl=0;e.kh=0;e.fallS=0;e.hitX=undefined;e.hitT=-9e9;const ud=e.mesh.userData;for(const o of[ud.spine,ud.pelvis,ud.neck,ud.shoulder,...(ud.ankles||[])])if(o)o.rotation.set(0,0,0);e.mesh.rotation.set(0,e.yaw||0,0);ud.body.position.set(0,0,0);ud.body.rotation.set(0,0,0);ud.prB=0;ud.crB=0;ud.blob.visible=true}
+function resetPose(e){gunFallOff(e);e.dR=0;if(e.mesh.userData.em){emoStop(e.mesh.userData);e.em=null}e.deadT=0;e.fallDir=0;e.thud=0;e.kl=0;e.kh=0;e.fallS=0;e.hitX=undefined;e.hitT=-9e9;const ud=e.mesh.userData;for(const o of[ud.spine,ud.pelvis,ud.neck,ud.shoulder,...(ud.ankles||[])])if(o)o.rotation.set(0,0,0);e.mesh.rotation.set(0,e.yaw||0,0);ud.body.position.set(0,0,0);ud.body.rotation.set(0,0,0);ud.prB=0;ud.crB=0;ud.blob.visible=true}
 function setSoldierWeapon(e,wi){if(!W[wi])return;const ud=e.mesh.userData;if(ud.wi===wi)return;const first=ud.wi===undefined;ud.wi=wi;if(ud.op){opPose(ud);if(!first)ud.swapT=now();return}const prev=DET;DET=ud.det;ud.am.geometry=armFor(ud.team,wi);DET=prev;if(!first)ud.swapT=now()}
 function makeTag(text,team){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 30px "UI","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(text,128,32);g.fillStyle=team==='b'?'#9cbcff':'#ff9c93';g.fillText(text,128,32);
  const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,toneMapped:false,fog:false}));s.scale.set(1.4,.35,1);s.renderOrder=5;return s}
@@ -2149,7 +2159,7 @@ function startSolo(){if(MAPS[+$('soloMap').value]&&MAPS[+$('soloMap').value].id=
 function hostStartMatch(){const t=now();Object.assign(G,{ph:'f',r:1,sb:0,sr:0,bm:0,w:'',mt:Math.random().toString(36).slice(2,8),endAt:t+FREEZE_MS,rs:Math.floor(Math.random()*MAPS[G.map].sites.length)})}
 $('soloBtn').onclick=startSolo;
 function toMenu(){
- MODE='menu';NETMODE=null;clearEnts();rangeClear();$('touch').hidden=true;setTimeout(()=>window.edAfterGame&&edAfterGame(),0);for(const r of remotes.values())scene.remove(r.mesh);remotes.clear();
+ MODE='menu';NETMODE=null;clearEnts();rangeClear();$('touch').hidden=true;setTimeout(()=>window.edAfterGame&&edAfterGame(),0);for(const r of remotes.values())gunFallOff(r),scene.remove(r.mesh);remotes.clear();
  if(NR){NR.leave().catch(()=>{});NR=null}
  ['hud','lobby','pause','result'].forEach(i=>$(i).hidden=true);$('menu').hidden=false;$('board').hidden=true;
  if(document.pointerLockElement)document.exitPointerLock();emoMeOff();ewClose(0);setVM(null);G=defaultG();Wt={key:'',ph:'',bm:0,mt:''};me.alive=false;clearFX();
@@ -2160,7 +2170,7 @@ function resetChatUI(){$('chatlog').textContent='';$('lobChat').textContent='';m
 $('againBtn').onclick=()=>{if(NETMODE==='solo'){for(const b of ents){b.k=0;b.d=0;b.a=0}hostStartMatch();$('result').hidden=true;lockPointer()}else if(amHost){G.ph='lobby';$('result').hidden=true}};
 
 /* ================= 봇 / 원격 엔티티 ================= */
-function clearEnts(){for(const e of ents)scene.remove(e.mesh);ents=[]}
+function clearEnts(){for(const e of ents)gunFallOff(e),scene.remove(e.mesh);ents=[]}
 function addBot(team,name){const c=[0,0,2,3,0,1,6,2,1,7,15,16,17,18,19,20,22,23,24,26][Math.floor(Math.random()*20)];const b={id:'bot'+ents.length,isBot:true,name,team,pos:new V3(),vel:new V3(),yaw:0,pitch:0,cr:0,hp:100,alive:true,k:0,d:0,a:0,w:c,mag:W[c].mag,cool:0,react:0,target:null,path:null,pathT:0,think:0,walk:0,deadT:0,blind:0,stuck:0,last:new V3(),hurtT:0,hurtBy:null,strafe:1,strafeT:0,plant:0,def:0,post:null,lastFire:-9};b.mesh=makeSoldier(team,name,c);scene.add(b.mesh);ents.push(b);return b}
 function combatants(){const a=[];if(MODE==='game'&&me.alive)a.push({id:myId(),isMe:true,team:me.team,pos:me.pos,cr:me.cr,yaw:me.yaw,alive:true});for(const e of ents)if(e.alive)a.push(e);for(const r of remotes.values())if(r.inMatch&&r.alive)a.push(r);return a}
 function hitboxes(e){const p=e.pos,c=e.cr;
@@ -2953,20 +2963,20 @@ $('joinBtn').onclick=async()=>{const nm=$('netMode').value,useSV=nm==='sv',useP2
   if(useP2P&&RM){usingP2P=false;$('netMode').value='claude';LS.net='claude';saveLS();try{NR=await RM.join('depot-'+code);netNote('이 화면에서는 P2P가 막혀 있어 Claude 연결로 들어왔어요. 다른 사람도 Claude 연결로 들어와야 같은 방이에요.')}catch(e2){NR=null}}
   if(!NR){netNote('입장에 실패했어요 ('+(e&&(e.code||e.name)||'오류')+'). '+(useP2P?'P2P가 막힌 환경이에요. Claude 로그인 연결로 바꿔 보세요.':'잠시 후 다시 시도해 주세요.'));$('joinBtn').disabled=false;return}}
  $('joinBtn').disabled=false;roomCode=code;resetChatUI();NETMODE='mp';me.name=nick();me.team=sel.team;me.loadP=me.prim=sel.prim;me.loadS=me.sec=sel.sec;me.k=me.d=me.a=0;G=defaultG();Wt={key:'',ph:'',bm:0,mt:''};amHost=true;myPeer=null;
- clearEnts();for(const r of remotes.values())scene.remove(r.mesh);remotes.clear();
+ clearEnts();for(const r of remotes.values())gunFallOff(r),scene.remove(r.mesh);remotes.clear();
  MODE='lobby';$('menu').hidden=true;$('lobby').hidden=false;$('lobCode').textContent='#'+code;
  NR.onPeers(onPeers,()=>{});send(true);renderLobby()};
 function num(v,d=0){return typeof v==='number'&&isFinite(v)?v:d}
 function onPeers(ch){
  for(const p of ch.peers){if(p.sameTab){myPeer=p.peer;continue}if(p.kind!=='viewer')continue;const pr=p.presence;if(!pr||typeof pr.nm!=='string')continue;upsertRemote(p)}
- for(const p of ch.left){const r=remotes.get(p.peer);if(r){scene.remove(r.mesh);for(const m of r.nadeMeshes.values())scene.remove(m);remotes.delete(p.peer)}}
- const live=new Set(ch.peers.map(p=>p.peer));for(const[id,r]of remotes)if(!live.has(id)){scene.remove(r.mesh);remotes.delete(id)}
+ for(const p of ch.left){const r=remotes.get(p.peer);if(r){gunFallOff(r),scene.remove(r.mesh);for(const m of r.nadeMeshes.values())scene.remove(m);remotes.delete(p.peer)}}
+ const live=new Set(ch.peers.map(p=>p.peer));for(const[id,r]of remotes)if(!live.has(id)){gunFallOff(r),scene.remove(r.mesh);remotes.delete(id)}
  elect();const h=remotes.get(hostPeer);if(!amHost&&h&&h.pres.g)adoptG(h.pres.g);
  if(MODE==='lobby')renderLobby()}
 function upsertRemote(p){const pr=p.presence;let r=remotes.get(p.peer);const team=pr.tm==='r'?'r':'b';const name=String(pr.nm).slice(0,12);const cf=clamp(Math.floor(num(pr.cf)),0,OPCH.length-1);
  if(!r){r={id:p.peer,peer:p.peer,name,team,pos:new V3(),tpos:new V3(),yaw:0,tyaw:0,pitch:0,cr:0,hp:100,alive:false,k:0,d:0,walk:0,cf,mesh:makeSoldier(team,name,0,cf),lastHit:-1,lastKb:-1,lastEv:-1,lastX:-1,fire:0,lastFire:-9,nadeMeshes:new Map(),inMatch:false,pres:{},init:false};scene.add(r.mesh);remotes.set(p.peer,r)}
  if(r.pres===pr)return;r.pres=pr;
- if(r.team!==team||r.name!==name||r.cf!==cf){scene.remove(r.mesh);r.team=team;r.name=name;r.cf=cf;r.mesh=makeSoldier(team,name,0,cf);scene.add(r.mesh)}
+ if(r.team!==team||r.name!==name||r.cf!==cf){r.dR=0;gunFallOff(r),scene.remove(r.mesh);r.team=team;r.name=name;r.cf=cf;r.mesh=makeSoldier(team,name,0,cf);scene.add(r.mesh)}
  const ps=Array.isArray(pr.p)?pr.p:[0,0,0];r.tpos.set(num(ps[0]),num(ps[1]),num(ps[2]));r.tyaw=num(pr.yw);r.pitch=num(pr.pt);r.cr=pr.cr===2?2:pr.cr?1:0;r.air=pr.og===0;r.emw=Array.isArray(pr.em)&&typeof pr.em[1]==='string'?[num(pr.em[0]),pr.em[1].slice(0,12)]:null;r.rl=pr.rl===1;r.hp=num(pr.hp,100);r.k=num(pr.k);r.d=num(pr.d);r.a=num(pr.a);r.inMatch=pr.mt===G.mt&&!!G.mt;r.wp=num(pr.wp,0);r.pw=num(pr.pw,-1);r.seenT=now();
  const wasAlive=r.alive;r.alive=!!pr.al;if(r.alive&&!wasAlive){r.pos.copy(r.tpos);resetPose(r)}
  if(!r.init){r.init=true;r.pos.copy(r.tpos);r.fire=num(pr.f);r.lastHit=Math.max(-1,...(Array.isArray(pr.h)?pr.h.map(h=>num(h[0])):[-1]));r.lastKb=Array.isArray(pr.kb)?num(pr.kb[0]):-1;r.lastEv=Math.max(-1,...(Array.isArray(pr.e)?pr.e.map(h=>num(h[0])):[-1]));r.lastX=Math.max(-1,...(Array.isArray(pr.x)?pr.x.map(h=>num(h[0])):[-1]));r.lastCh=Math.max(-1,...(Array.isArray(pr.ch)?pr.ch.map(h=>num(h[0])):[-1]));return}
