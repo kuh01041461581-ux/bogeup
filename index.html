@@ -64,6 +64,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .keys kbd{font:12px "UI","Noto Sans KR";background:rgba(255,255,255,.1);border-radius:5px;padding:1px 6px;color:var(--ink);justify-self:start}
 #lobby,#result{background:rgba(14,16,12,.82);display:grid;place-items:start center}
 #lobby>.card,#result>.card{width:min(860px,100%)}
+#result{z-index:30;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.endbar{position:sticky;bottom:0;display:flex;gap:10px;margin:12px 0 0;padding:8px 0 2px;background:linear-gradient(rgba(22,25,19,0),rgba(22,25,19,.96) 30%)}
+.endbar .go{flex:1;margin:0;min-height:46px}
+@media(max-height:480px){#result{padding:8px 14px}#result>.card{max-height:calc(100dvh - 16px);display:flex;flex-direction:column;padding:10px 16px}#result .res-head{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;margin:0}#result .res-head .note{order:3;margin:0}#result .res-head h2{font-size:26px;margin:0}#resScore{font-size:20px!important;margin:0}#result .cols{flex:1 1 auto;min-height:0;overflow:auto;touch-action:pan-y;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}#result td,#result th{padding:3px 5px;font-size:12px}#result .endbar{position:static;flex:none;margin-top:6px;padding:0}#result .endbar .go{min-height:40px;padding:6px}}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .col{border-radius:12px;padding:12px;background:rgba(0,0,0,.3);border-top:4px solid var(--c);min-height:150px}
 .col.b{--c:var(--blue)}.col.r{--c:var(--red)}
@@ -448,8 +452,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
     <div class="res-head"><p class="note" id="resMap"></p><h2 id="resWin">BLUE 승리</h2><p class="st" style="font-size:28px" id="resScore">5 : 3</p></div>
     <div class="stake" id="resStake" hidden></div>
     <div class="cols" id="resCols"></div>
-    <button class="go" id="againBtn">다시 하기</button>
-    <button class="go alt" id="menuBtn">메뉴로</button>
+    <div class="endbar"><button class="go alt" id="menuBtn">메뉴로</button><button class="go" id="againBtn">다시 하기</button></div>
   </div>
 </div>
 
@@ -2084,7 +2087,7 @@ function glbParts(name,gripTo,muzU){const sc=GLBM[name];if(!sc)return null;const
   else parts.push({geo:g,mat:mt,grp:/^MAG/.test(o.name)?'mag':''})});const EJ=P('EJECT'),MV=MVP[name];
  return {parts,mv:MV?{k:MV.k,d:MV.d*s}:null,ej:EJ?[EJ.x*s+off.x,EJ.y*s+off.y,EJ.z*s+off.z]:null,mz:M.z*s+off.z,sight:S?S.y*s+off.y:null,sightZ:S?S.z*s+off.z:null}}
 const GLBL={};function glbReady(wi){for(const t of['b','r'])delete vmCache[wi+t];for(const k in solCache){const c=solCache[k];if(c&&c.arm)delete c.arm[wi]}for(const k in OPGC)if(k.slice(1,-1)===String(wi)){OPGC[k].geo.dispose();delete OPGC[k]}opRefresh(wi);if(typeof me!=='undefined'&&me.wIdx===+wi&&vm)setVM(+wi)}
-function glbNeed(wi){const D=GLBDEF[wi];if(!D||HANDN[D.n]||GLBM[D.n]||GLBL[wi]||window.__icons)return;GLBL[wi]=1;loadGLB(D.n,D.u+'?5',()=>glbReady(wi))}
+function glbNeed(wi){const D=GLBDEF[wi];if(!D||HANDN[D.n]||GLBM[D.n]||GLBL[wi]||window.__icons)return;GLBL[wi]=1;loadGLB(D.n,D.u+'?6',()=>glbReady(wi))}
 setTimeout(()=>{for(const wi of[0,9,1,6])glbNeed(wi)},0);
 /* 추가 총기 전용 부품 — 실루엣이 확실히 달라지게 */
 function vmExtra(k,ex,mz){const L=-mz;
@@ -2300,7 +2303,7 @@ function toMenu(){
 }
 $('quitBtn').onclick=toMenu;
 function resetChatUI(){$('chatlog').textContent='';$('lobChat').textContent='';myChat=[];closeChat();closeRadio();for(const p of pings)scene.remove(p.sp);pings.length=0}$('menuBtn').onclick=toMenu;$('leaveBtn').onclick=toMenu;
-$('againBtn').onclick=()=>{if(NETMODE==='solo'){for(const b of ents){b.k=0;b.d=0;b.a=0}hostStartMatch();$('result').hidden=true;lockPointer()}else if(amHost){G.ph='lobby';$('result').hidden=true}};
+$('againBtn').onclick=()=>{if(NETMODE==='solo'){for(const b of ents){b.k=0;b.d=0;b.a=0}hostStartMatch();$('result').hidden=true;if(TOUCH)$('touch').hidden=false;lockPointer()}else if(amHost){G.ph='lobby';$('result').hidden=true}};
 
 /* ================= 봇 / 원격 엔티티 ================= */
 function clearEnts(){zPool.length=0;for(const e of ents)gunFallOff(e),scene.remove(e.mesh);ents=[]}
@@ -2713,7 +2716,7 @@ async function toggleGyro(btn){if(!gyroOn){try{if(window.DeviceMotionEvent&&type
 if(TOUCH)document.body.classList.add('isTouch');
 /* 앱의 뒤로 가기: 게임 중이면 메뉴 창을 열고 닫음. 처리했으면 1 */
 /* 앱 안과 아이폰에서는 앱 받기 버튼을 숨김 */$('apkDl').hidden=/; wv\)|iPhone|iPad/.test(navigator.userAgent);
-window.appBack=()=>{const v=id=>$(id)&&!$(id).hidden;if(MODE!=='game')return 0;if(typeof buyOpen!=='undefined'&&buyOpen&&typeof closeBuy==='function'){closeBuy();return 1}if(v('result'))return 1;$('pause').hidden=!$('pause').hidden;return 1};
+window.appBack=()=>{const v=id=>$(id)&&!$(id).hidden;if(MODE!=='game')return 0;if(typeof buyOpen!=='undefined'&&buyOpen&&typeof closeBuy==='function'){closeBuy();return 1}if(v('result')){toMenu();return 1}$('pause').hidden=!$('pause').hidden;return 1};
 (function(){if(!TOUCH)return;$('tEmo').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(EW.on)ewClose(0);else ewOpen()},{passive:false});
  {let x0=0,mv=0;$('ewh').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();x0=e.changedTouches[0].clientX},{passive:false});$('ewh').addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0],r=$('ewc').getBoundingClientRect(),dx=t.clientX-r.left-r.width/2,dy=t.clientY-r.top-r.height/2,l=Math.hypot(dx,dy);if(Math.abs(t.clientX-x0)>50||l<r.width*.17){ewPage(t.clientX>x0+50?-1:1);return}if(l>r.width*.52){ewClose(0);return}EW.x=dx;EW.y=dy;EW.sel=((Math.round(Math.atan2(dx,-dy)/(TAU/EPS))%EPS)+EPS)%EPS;ewClose(1)},{passive:false})}
 const key=(code,down)=>document.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));
@@ -2722,7 +2725,7 @@ const key=(code,down)=>document.dispatchEvent(new KeyboardEvent(down?'keydown':'
  joy.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=joy.getBoundingClientRect();jc=[r.left+r.width/2,r.top+r.height/2];setMove(t.clientX-jc[0],t.clientY-jc[1])},{passive:false});
  const look={};const sens=()=>.0042*(+$('sens').value||1)*(me.scope?cam.fov/(LS.fov||75)*(LS.adsMul||1):1);
  const lookMove=t=>{const l=look[t.identifier];if(!l)return;const dx=t.clientX-l[0],dy=t.clientY-l[1];l[0]=t.clientX;l[1]=t.clientY;if(MODE!=='game')return;const s=sens();me.yaw-=dx*s;me.pitch=clamp(me.pitch-dy*s,-1.5,1.5)};
- document.addEventListener('touchmove',e=>{if(MODE!=='game')return;for(const t of e.changedTouches){if(t.identifier===jid)setMove(t.clientX-jc[0],t.clientY-jc[1]);else lookMove(t)}if(!buyOpen)e.preventDefault()},{passive:false});
+ document.addEventListener('touchmove',e=>{if(MODE!=='game')return;for(const t of e.changedTouches){if(t.identifier===jid)setMove(t.clientX-jc[0],t.clientY-jc[1]);else lookMove(t)}if(!buyOpen&&$('result').hidden&&$('pause').hidden)e.preventDefault()},{passive:false});
  const end=e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;setMove(0,0);knob.style.transform=''}if(look[t.identifier]){if(look[t.identifier][2]==='fire')mouse.l=false;delete look[t.identifier]}}};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
  $('tlook').addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)look[t.identifier]=[t.clientX,t.clientY,'look']},{passive:false});
@@ -3331,7 +3334,7 @@ const gunTag=i=>{const w=W[i];if(!w||!w.c||['KN','GR','C4'].includes(w.c))return
 function teamTable(tm,list,showAlive){const rows=list.filter(p=>p.team===tm).sort((a,b)=>b.k-a.k||b.a-a.a||a.d-b.d);return`<div><h3 class="st" style="color:var(--${tm==='b'?'blue':'red'});font-size:22px;margin-bottom:6px">${PVE()?'생존자':(tm==='b'?'BLUE':'RED')+' · '+(tm==='b'?G.sb:G.sr)}</h3><table><thead><tr><th>이름</th><th>주무기</th><th>킬</th><th>데스</th><th>어시</th><th>K/D</th></tr></thead><tbody>${rows.map(p=>`<tr${p.me?' style="background:rgba(230,207,60,.12)"':''}><td class="${showAlive&&!p.alive?'dead':''}">${showAlive&&!p.alive?'☠ ':''}${esc(p.name)}</td><td class="gt">${gunTag(p.pw)}</td><td>${p.k}</td><td>${p.d}</td><td>${p.a}</td><td>${(p.k/Math.max(1,p.d)).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="6">—</td></tr>'}</tbody></table></div>`}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderBoard(){const l=playersList();if(PVE()){$('board').innerHTML=teamTable('b',l,true);return}$('board').innerHTML=teamTable('b',l,true)+teamTable('r',l,true)}
-function showResult(){recordMatch();if(document.pointerLockElement)document.exitPointerLock();$('pause').hidden=true;$('board').hidden=true;
+function showResult(){try{recordMatch()}catch(e){}$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock();$('pause').hidden=true;$('board').hidden=true;
  $('resStake').hidden=true;if(PVE()){const l=playersList(),w=G.sb>G.sr;$('resWin').textContent=w?'생존 성공':'전멸';$('resWin').style.color=w?'#b8e04a':'var(--red)';$('resScore').textContent='WAVE '+G.zw+' / '+ZWN();$('resMap').textContent=MAPS[curMap].name+' · 내 최고 WAVE '+((LS.zb||{})[MAPS[curMap].id||curMap]||G.zw);$('resCols').innerHTML=teamTable('b',l,false);$('againBtn').hidden=NETMODE==='mp'&&!amHost;$('againBtn').textContent=NETMODE==='mp'?'대기실로 (모두)':'다시 하기';$('result').hidden=false;return}
  const win=G.sb>G.sr?'b':'r';const l=playersList();const mvp=[...l].sort((a,b)=>b.k-a.k||a.d-b.d)[0];
  $('resWin').textContent=(win==='b'?'BLUE':'RED')+' 승리';$('resWin').style.color=win==='b'?'var(--blue)':'var(--red)';$('resScore').textContent=G.sb+' : '+G.sr;
