@@ -24,3 +24,5 @@ SOFTWARE.
 Emote motions (mdl/emo.json): Microsoft Rocketbox animations (MIT, above); CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, free for all uses, funded by NSF EIA-0196217); others are original.
 Dance music (snd/dance.mp3), all CC0 via OpenGameArt: "Funky House" (Of Far Different Nature), "Bright Melodic Skippy EDM", "Funky Disco Beats to Boogie-Slash-Woogie to", "Synthwave House".
 Casing sounds (snd/cas*.mp3, hull.mp3): BigSoundBank, Joseph Sardin (CC0).
+Facial expressions (op_*.json fx): Microsoft Rocketbox facial blendshapes (MIT).
+Explosion sound (snd/boom.mp3): Free Firearm Sound Library (CC0), "25 CC0 bang / firework SFX" by rubberduck (CC0), BigSoundBank #1808 (CC0). Explosion image (tex/fx.jpg): original fluid simulation.
