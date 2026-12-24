@@ -2084,7 +2084,7 @@ function glbParts(name,gripTo,muzU){const sc=GLBM[name];if(!sc)return null;const
   else parts.push({geo:g,mat:mt,grp:/^MAG/.test(o.name)?'mag':''})});const EJ=P('EJECT'),MV=MVP[name];
  return {parts,mv:MV?{k:MV.k,d:MV.d*s}:null,ej:EJ?[EJ.x*s+off.x,EJ.y*s+off.y,EJ.z*s+off.z]:null,mz:M.z*s+off.z,sight:S?S.y*s+off.y:null,sightZ:S?S.z*s+off.z:null}}
 const GLBL={};function glbReady(wi){for(const t of['b','r'])delete vmCache[wi+t];for(const k in solCache){const c=solCache[k];if(c&&c.arm)delete c.arm[wi]}for(const k in OPGC)if(k.slice(1,-1)===String(wi)){OPGC[k].geo.dispose();delete OPGC[k]}opRefresh(wi);if(typeof me!=='undefined'&&me.wIdx===+wi&&vm)setVM(+wi)}
-function glbNeed(wi){const D=GLBDEF[wi];if(!D||HANDN[D.n]||GLBM[D.n]||GLBL[wi]||window.__icons)return;GLBL[wi]=1;loadGLB(D.n,D.u+'?4',()=>glbReady(wi))}
+function glbNeed(wi){const D=GLBDEF[wi];if(!D||HANDN[D.n]||GLBM[D.n]||GLBL[wi]||window.__icons)return;GLBL[wi]=1;loadGLB(D.n,D.u+'?5',()=>glbReady(wi))}
 setTimeout(()=>{for(const wi of[0,9,1,6])glbNeed(wi)},0);
 /* 추가 총기 전용 부품 — 실루엣이 확실히 달라지게 */
 function vmExtra(k,ex,mz){const L=-mz;
