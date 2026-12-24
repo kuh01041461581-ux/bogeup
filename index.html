@@ -263,6 +263,7 @@ body:not(.isTouch) #hp{background:linear-gradient(90deg,rgba(8,10,12,.62),rgba(8
 body.pve .sc i{font-size:0!important}body.pve .sc i::after{font-size:14px;content:'WAVE'}body.pve .sc.r i::after{content:'좀비'}body.pve .sc.b{background:linear-gradient(90deg,transparent,rgba(70,78,60,.9))!important}body.pve .sc.r{background:linear-gradient(270deg,transparent,rgba(104,30,18,.9))!important}
 body.isTouch #ammo,body.isTouch #hp{background:none!important;border:0!important;clip-path:none!important;text-shadow:0 1px 3px #000}body.isTouch #ammo #fmode,body.isTouch #ammo #slots{display:none}body.isTouch.pve .tb[data-k=Digit5]{display:none}
 body.isTouch #pause h2{font-size:0}body.isTouch #pause h2::after{font-size:28px;content:'일시 정지'}body.isTouch #pause h2+p{display:none}
+a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}a.go[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -352,6 +353,7 @@ body.isTouch #pause h2{font-size:0}body.isTouch #pause h2::after{font-size:28px;
 
     </div>
     <div class="row" style="gap:8px;margin-top:10px"><button class="go ghost" id="statOpen" style="margin:0">전적판</button><button class="go ghost" id="setOpen" style="margin:0">설정</button></div>
+    <a class="go ghost" id="apkDl" hidden href="https://kuh01041461581-ux.github.io/bogeup/bogeup.apk" download="bogeup.apk" target="_blank" rel="noopener">안드로이드 앱 받기</a>
     <button class="go ghost" id="edOpen">맵 에디터 — 직접 배치하고 저장</button>
     <label class="lbl" for="qual">화질</label>
     <select id="qual" style="width:100%"><option value="auto">자동 — 60~120 프레임 유지 (권장)</option><option value="high">높음 — 고정 고해상도</option><option value="low">낮음 — 저사양 노트북</option></select><div id="gpuNote" hidden style="margin-top:6px;font-size:12px;line-height:1.5;color:#ffcf6a"></div>
@@ -2710,6 +2712,7 @@ async function toggleGyro(btn){if(!gyroOn){try{if(window.DeviceMotionEvent&&type
 /* ===== 모바일: 가상 조이스틱 + 버튼 ===== */
 if(TOUCH)document.body.classList.add('isTouch');
 /* 앱의 뒤로 가기: 게임 중이면 메뉴 창을 열고 닫음. 처리했으면 1 */
+/* 앱 안과 아이폰에서는 앱 받기 버튼을 숨김 */$('apkDl').hidden=/; wv\)|iPhone|iPad/.test(navigator.userAgent);
 window.appBack=()=>{const v=id=>$(id)&&!$(id).hidden;if(MODE!=='game')return 0;if(typeof buyOpen!=='undefined'&&buyOpen&&typeof closeBuy==='function'){closeBuy();return 1}if(v('result'))return 1;$('pause').hidden=!$('pause').hidden;return 1};
 (function(){if(!TOUCH)return;$('tEmo').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(EW.on)ewClose(0);else ewOpen()},{passive:false});
  {let x0=0,mv=0;$('ewh').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();x0=e.changedTouches[0].clientX},{passive:false});$('ewh').addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0],r=$('ewc').getBoundingClientRect(),dx=t.clientX-r.left-r.width/2,dy=t.clientY-r.top-r.height/2,l=Math.hypot(dx,dy);if(Math.abs(t.clientX-x0)>50||l<r.width*.17){ewPage(t.clientX>x0+50?-1:1);return}if(l>r.width*.52){ewClose(0);return}EW.x=dx;EW.y=dy;EW.sel=((Math.round(Math.atan2(dx,-dy)/(TAU/EPS))%EPS)+EPS)%EPS;ewClose(1)},{passive:false})}
