@@ -1595,7 +1595,7 @@ const OPTX={};function opTx(key,team,vm){const ck=key+team+(vm?'v':'');if(OPTX[c
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(.05+'+(vm?'0.':'isk')+'*vec3(.09,.055,.045))*OPFILL;'+(vm?'':'{float rf=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),up=.5+.5*dot((viewMatrix*vec4(0.,1.,0.,0.)).xyz,normal);totalEmissiveRadiance+=vec3(.62,.72,.85)*(rf*rf*rf*.085+.010)*(.35+.65*up)*OPFILL;}')+'if(vSl>.5&&vSl<1.5){/* 머릿결 윤기 */vec3 V=normalize(vViewPosition),Tg=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz-normal*dot((viewMatrix*vec4(0.,1.,0.,0.)).xyz,normal)+1e-4),Lh=normalize((viewMatrix*vec4(.45,.8,-.35,0.)).xyz+V);float th=dot(Tg,Lh)+(tc.g-.1)*.35,sp=pow(max(0.,1.-th*th),26.)*smoothstep(-.1,.5,dot(normal,V));float ly=dot(tc.rgb,vec3(.3,.59,.11));totalEmissiveRadiance+=(tc.rgb*1.5+.006)*sp*.5*clamp(1.-ly*4.,0.,1.)*OPFILL;}')};
  m.customProgramCacheKey=()=>vm?'optv':'optx';return OPTX[ck]=m}
 /* 1인칭 팔: 고른 캐릭터의 실제 손·소매 */
-/* 빨강 여성은 파랑 여성과 모양이 같아 파일을 같이 씀 */const FB=k=>k==='fr'?'fb':k;const VMA={};function vmaNeed(key){if(VMA[key]!==undefined)return;VMA[key]=null;fetch('mdl/va_'+FB(key)+'.json?3').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VMA[key]=j;for(const k in vmCache)delete vmCache[k];if(typeof me!=='undefined'&&vm)setVM(me.wIdx)}).catch(()=>{delete VMA[key];VMAE[key]=1})}
+/* 빨강 여성은 파랑 여성과 모양이 같아 파일을 같이 씀 */const FB=k=>k==='fr'?'fb':k;const VMA={};function vmaNeed(key){if(VMA[key]!==undefined)return;VMA[key]=null;fetch('mdl/va_'+FB(key)+'.json?4').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VMA[key]=j;for(const k in vmCache)delete vmCache[k];if(typeof me!=='undefined'&&vm)setVM(me.wIdx)}).catch(()=>{delete VMA[key];VMAE[key]=1})}
 function opBody(key,lv,src){const ck=key+lv+'x';if(OPG[ck])return OPG[ck];const J=src||OPD[key],d=J&&J[lv];if(!d)return null;const U=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),n=d.n,P=new Int16Array(U(d.p).buffer),N=new Int8Array(U(d.d).buffer),A=U(d.a),UV=new Uint16Array(U(d.u).buffer),O=U(d.o),SI=U(d.si),SW=U(d.sw);
  const pos=new Float32Array(n*3),nr=new Float32Array(n*3),col=new Float32Array(n*3),uv=new Float32Array(n*2),sl=new Float32Array(n),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
  for(let i=0;i<n;i++){const k=.34+.66*Math.pow(A[i]/255,.8);for(let q=0;q<3;q++){pos[i*3+q]=P[i*3+q]/15000;nr[i*3+q]=N[i*3+q]/127;col[i*3+q]=k;si[i*4+q]=SI[i*3+q];sw[i*4+q]=SW[i*3+q]/255}uv[i*2]=UV[i*2]/65535;uv[i*2+1]=UV[i*2+1]/65535;sl[i]=O[i]}
@@ -2764,7 +2764,7 @@ function buyLeft(){if(MODE!=='game')return-1;if(NETMODE==='range')return 99;if(D
 let qsOpen=false,qkN=0;
 function buyOk(){if(buyLeft()>=0&&G.md!=='knife')return true;flashHint(DUEL()?'같은 총으로 겨뤄요':G.md==='knife'?'칼전':PVE()?'웨이브 사이에 가능':'라운드 시작 때 베이스에서만');return false}
 /* N/B: 숫자로 고르는 빠른 목록(마우스는 그대로). 한 번 더 누르면 무기고 */
-function openQS(){if(!buyOk())return;qsOpen=true;renderQS();$('qs').hidden=false}
+function openQS(){if(!buyOk())return;qsOpen=true;renderQS();$('qs').hidden=false;if((LS.nk|0)<3){LS.nk=(LS.nk|0)+1;saveLS()}}
 function closeQS(){qsOpen=false;$('qs').hidden=true}
 function renderQS(){const L=buyLeft();$('qs').innerHTML=`<div class="qt"><span>무기 교체</span><b id="qsT">${L<99?L:''}</b></div>`+QSL.map((i,n)=>`<button type="button" data-qk="${n}" class="${isOn(i)?'on':''}"><i>${(n+1)%10}</i><img src="${ICONS[i]||''}" alt=""><span>${W[i].n}</span></button>`).join('')+'<button type="button" class="all" data-qk="all"><i>N</i><span>무기고 열기</span></button>'}
 function pickQS(n){const i=QSL[n];closeQS();if(i!=null)equip(i)}
@@ -3349,9 +3349,9 @@ function handleBomb(dt,frozen){
    else{me.plantT=0;if(hold)hint='A · B 구역에서 설치'}c4Ghost(gh)}else c4Ghost(null);
   if(me.team==='b'&&G.bm===1){const nv=bnv(),dx=me.pos.x-G.bx,dz=me.pos.z-G.bz,d=Math.hypot(dx,dz);if(d<1.9&&Math.abs((G.by||0)-me.pos.y-.8)<1.9&&(!G.bn||dx*nv[0]+dz*nv[2]>-.1)){hint='E 유지';if(keys.KeyE){me.defT+=dt;busy='d';showProg(me.defT/DEFUSE_S,'');if(me.defT>=DEFUSE_S){me.defT=0;localEvent('d',0,0,0)}}else me.defT=0}else me.defT=0}
  }
- if(PVE()){if(me.alive&&G.ph==='l'&&!busy){const h=zHelp(dt);if(h){hint=h[0];if(h[1])busy='d'}}if(!me.alive){$('hint').textContent=G.ph==='l'?'동료를 기다리는 중':'';return busy}if(!hint&&G.ph==='l'&&G.zs===0)hint='N 무기 교체';$('hint').textContent=hint;return busy}
- if(G.ph==='f'){if(!DUEL())hint='N 무기 교체'}else if(!hint&&buyLeft()>0&&NETMODE!=='range'&&me.alive)hint=qsOpen?'':'N 무기 교체 '+buyLeft();
- if(!me.alive&&!hint&&!DUEL()&&$('kby').hidden)hint='N 무기 교체';
+ if(PVE()){if(me.alive&&G.ph==='l'&&!busy){const h=zHelp(dt);if(h){hint=h[0];if(h[1])busy='d'}}if(!me.alive){$('hint').textContent=G.ph==='l'?'동료를 기다리는 중':'';return busy}if(!hint&&G.ph==='l'&&G.zs===0&&(LS.nk|0)<3)hint='N 무기 교체';$('hint').textContent=hint;return busy}
+ /* 무기 교체 키는 세 번 써 보면 더는 화면 가운데에 띄우지 않음 */const NH=(LS.nk|0)<3;if(G.ph==='f'){if(!DUEL()&&NH)hint='N 무기 교체'}else if(!hint&&NH&&buyLeft()>0&&NETMODE!=='range'&&me.alive)hint=qsOpen?'':'N 무기 교체 '+buyLeft();
+ if(!me.alive&&!hint&&NH&&!DUEL()&&$('kby').hidden)hint='N 무기 교체';
  $('hint').textContent=TOUCH&&/^N |좌클릭| · 5$/.test(hint)?'':hint;return busy}
 function showProg(k,t){$('prog').hidden=false;$('progf').style.width=Math.round(clamp(k,0,1)*100)+'%';$('progt').textContent=t}
 
