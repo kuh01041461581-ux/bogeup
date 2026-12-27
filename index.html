@@ -4284,12 +4284,12 @@ function zHud(){const n=G.zs===1?(G.zl||0)+zLive().length:0;setT('sb',(G.zw||1)+
    모두 사람으로 시작해 흩어지고, 잠시 뒤 한두 명이 감염자로 변해 할퀴어 옮김. 쓰러진 사람은 그 자리에서 감염자로 일어나고,
    감염자는 쓰러져도 다른 곳에서 다시 일어남. 시간이 끝날 때 한 명이라도 남아 있으면 사람 쪽 승리.
    순위는 점수: 감염자 처치·도움 1, 감염시키기 3, 끝까지 살아남기 5 */
-const CLAW=-9,IFV=6.35,IFR=1050,IFH=[520,150,60,48],IFP={bv:[5.2,5.9,6.3],s1:.5,s2:.36,t1:260,t2:430,rs:4500,rz:1000},IFE=e=>G.md==='inf'&&e.team==='r'&&G.ph!=='lobby',ZME=()=>IFE(me),infUp=e=>now()<(e.rsT||-9e9)+IFR;
+const CLAW=-9,IFV=6.35,IFR=1050,IFH=[520,150,60,48],/* 맵마다 감염자 체력(봇끼리 돌려 보고 생존 승률이 비슷하게) */IFM={v3m1:1.32,v3m2:1.2,v3m3:1.2,v3m5:.88,v3m6:1.1,v3m7:1.45,town:.92},IFP={bv:[5.2,5.9,6.3],s1:.5,s2:.36,t1:260,t2:430,rs:4500,rz:1000},IFE=e=>G.md==='inf'&&e.team==='r'&&G.ph!=='lobby',ZME=()=>IFE(me),infUp=e=>now()<(e.rsT||-9e9)+IFR;
 const IFS={k:0,a:0,ph:'',on:null,z:null,n:{},D:null,F:{d:null,t:0},cd:.3,near:false,cnt:[0,0],cT:0,last:'',tm:null,ph0:0};
 ICONS[CLAW]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40" fill="#eef0e4"><path d="M12 33C27 28 43 17 55 3 49 20 33 33 12 33zM21 38C37 33 53 21 66 5 60 24 43 38 21 38zM6 26C17 22 30 13 40 2 36 15 24 26 6 26z"/></svg>');
 const infAll=()=>{const a=[];if(NETMODE&&me.inMatchFlag!==false)a.push({id:myId(),isMe:true,team:me.team,alive:me.alive,name:me.name});for(const b of ents)if(!b.isZ)a.push(b);for(const r of remotes.values())if(r.inMatch&&!(r.seenT&&now()-r.seenT>9000))a.push(r);return a},
  /* 처음 감염자는 튼튼하고, 그 뒤로는 남은 사람이 적을수록 약해짐. 다시 일어나는 시간은 감염자가 많을수록 길어짐 */
- infHp=f=>f?IFH[0]+IFH[1]*infAll().length:IFH[2]+IFH[3]*Math.max(1,IFS.cnt[0]),infRs=()=>IFP.rs+IFP.rz*IFS.cnt[1],infDm=(e,wi)=>100/Math.max(60,e.zh||400)*(W[wi]&&W[wi].c==='GR'?5:1),infBy=(a,b)=>b.gp-a.gp||(b.sv|0)-(a.sv|0)||b.k-a.k||a.d-b.d;
+ infHp=f=>Math.round((f?IFH[0]+IFH[1]*infAll().length:IFH[2]+IFH[3]*Math.max(1,IFS.cnt[0]))*(IFM[(MAPS[curMap]||{}).id]||1)),infRs=()=>IFP.rs+IFP.rz*IFS.cnt[1],infDm=(e,wi)=>100/Math.max(60,e.zh||400)*(W[wi]&&W[wi].c==='GR'?5:1),infBy=(a,b)=>b.gp-a.gp||(b.sv|0)-(a.sv|0)||b.k-a.k||a.d-b.d;
 /* 맞으면 잠깐 느려지고, 센 총에는 뒤로 밀림(산탄은 한 발로 묶음) */
 function infSlow(e,dmg,att){const t=now();if(t-(e.slA||-9e9)>70){e.slA=t;e.slD=0;e.slB=0}e.slD+=dmg;const big=e.slD>58;e.slK=big?IFP.s2:IFP.s1;e.slT=Math.max(e.slT||0,t+(big?IFP.t2:IFP.t1));
  if(big&&!e.slB){e.slB=1;const a=entById(att);if(a&&a.pos){const x=e.pos.x-a.pos.x,z=e.pos.z-a.pos.z,l=Math.hypot(x,z)||1,k=Math.min(5.5,1.6+e.slD*.03);e.vel.x+=x/l*k;e.vel.z+=z/l*k}}
