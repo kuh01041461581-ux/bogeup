@@ -611,7 +611,7 @@ body.dead :is(#hpx,#amx,#wlx){visibility:hidden}
 #wlo b{display:inline-block;font-weight:400;padding:0 .1em;color:transparent;background:linear-gradient(180deg,#fff 14%,#f0f1f2 46%,#a6abaf 58%,#84898d 82%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 calc(var(--u)*3) 0 rgba(0,0,0,.45)) drop-shadow(0 0 calc(var(--u)*10) rgba(0,0,0,.45))}
 #wlo.l b{background-image:linear-gradient(180deg,#e9e6e4 14%,#c4bdb9 46%,#7d7470 58%,#5d5450 82%)}
 /* 알림: 바탕 없이 위쪽 가운데 */
-#hud #center{top:calc(var(--u)*100)!important;flex-direction:column;gap:calc(var(--u)*7);padding:0;background:none;border:0;box-shadow:none;font-size:max(17px,calc(var(--u)*33))!important;white-space:nowrap}
+#hud #center{top:calc(var(--u)*124)!important;flex-direction:column;gap:calc(var(--u)*7);padding:0;background:none;border:0;box-shadow:none;font-size:max(17px,calc(var(--u)*33))!important;white-space:nowrap}
 #hud #center::before,#hud #center::after{display:none}
 #hud #center b{transform:none;font-family:"UI",sans-serif;font-weight:800;color:#fff;text-shadow:var(--ol),0 2px 6px rgba(0,0,0,.6)}
 #hud #center small{padding:0;border:0;font-family:"UI",sans-serif!important;font-weight:700!important;font-size:.64em!important;color:var(--cc,#ffd257);text-shadow:var(--ol)}
@@ -622,6 +622,7 @@ body.dead :is(#hpx,#amx,#wlx){visibility:hidden}
 #hud #chatlog .cl{background:none;border:0;padding:0;border-radius:0!important}
 #hud #chatlog .cl.old{display:none}
 #hud #radio{right:auto;left:calc(var(--u)*13);top:34%;padding:calc(var(--u)*11) calc(var(--u)*18);border-radius:calc(var(--u)*6);border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(62,63,62,.74),rgba(20,21,21,.78));font:700 max(12px,calc(var(--u)*19))/1.62 "UI",sans-serif}
+#hud #radio small{margin-left:.7em;font-size:.76em;font-weight:500;opacity:.62}
 #hud #radio h4{font:700 1em/1.6 "UI",sans-serif!important;color:#ffd257}
 #hud #prog{top:66%;width:calc(var(--u)*330);margin-left:calc(var(--u)*-165);font:700 max(12px,calc(var(--u)*19))/1.3 "UI",sans-serif;text-shadow:var(--ol)}
 #hud #prog div{height:calc(var(--u)*15);border-radius:0;border:max(1px,calc(var(--u)*2)) solid rgba(235,235,228,.8);background:rgba(0,0,0,.6);margin-bottom:calc(var(--u)*7)}
@@ -1093,8 +1094,7 @@ body.isTouch #sav{top:11.6%;font-size:calc(var(--tu)*11)}
 body.isTouch #hud #kby{bottom:0}
 /* 무기 교체 안내는 원작처럼 오른쪽 아래에 */
 #hud #hint.wk{left:auto;right:calc(var(--u)*24);top:auto;bottom:calc(var(--u)*176);transform:none;text-align:right;white-space:pre-line;font:600 max(12px,calc(var(--u)*19))/1.6 "UI","Noto Sans KR",sans-serif!important;color:#fff;text-shadow:var(--ol)}
-#cdn{position:absolute;left:0;right:0;top:17.5%;text-align:center;font:700 max(12px,calc(var(--u)*22))/1.2 "UI","Noto Sans KR",sans-serif;color:#5e8dff;text-shadow:0 0 calc(var(--u)*3) #fff,0 0 calc(var(--u)*2) #fff,0 1px 1px #fff;pointer-events:none}
-body.isTouch #cdn{top:26%}
+#cdn{position:absolute;left:0;right:0;top:calc(var(--u)*86);text-align:center;font:700 max(12px,calc(var(--u)*22))/1.2 "UI","Noto Sans KR",sans-serif;color:#5e8dff;text-shadow:0 0 calc(var(--u)*3) #fff,0 0 calc(var(--u)*2) #fff,0 1px 1px #fff;pointer-events:none}
 /* 핑 */
 #pgs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .pg{--s:calc(var(--u)*34);position:absolute;left:0;top:0;width:0;height:0;color:var(--c);will-change:transform,opacity}
@@ -3468,16 +3468,16 @@ const _ec=new V3(),_ed=new V3();
 /* ================= 쓰러질 때: 원작처럼 뒤에서 내 캐릭터가 넘어지는 모습을 먼저 보여 줌 ================= */
 const DC={t:-9e9,on:0,e:null,yaw:0};
 function myBody(){const c=[me.team,myCh()].join(),k=c+','+me.wIdx;if(meB&&meB.k!==k&&meB.k.startsWith(c+',')&&W[me.wIdx]&&W[me.wIdx].c!=='GR'){setSoldierWeapon(meB,me.wIdx);meB.k=k}else if(!meB||!meB.k.startsWith(c+',')){if(meB){gunFallOff(meB);scene.remove(meB.mesh)}meB={k,mesh:makeSoldier(me.team,'',me.wIdx,myCh()),pos:me.pos,walk:0,cr:0,team:me.team,yaw:0,alive:true};meB.mesh.userData.tag.visible=false;scene.add(meB.mesh)}return meB}
-function dcAim(yaw,x,y,z){const c=Math.cos(.31);_ec.set(x,y+1.15,z);_ed.set(Math.sin(yaw)*c,Math.sin(.31),Math.cos(yaw)*c);const h=rayMap(_ec,_ed,2.95);return h.t<2.95?Math.max(.7,h.t-.25):2.7}
-/* 몸의 몇 곳(T)이 가려지지 않는 방향을 고름. 지금 방향에서 많이 돌수록 손해 */
-const _dkv=new V3(),_dkw=new V3(),_dkw2=new V3();function dcPick(q,yaw,T){let best=1e9,by=yaw;for(const o of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.3,-2.3,3.1]){const d=dcAim(yaw+o,q.x,q.y,q.z);_dkv.copy(_ec).addScaledVector(_ed,d);let s=Math.abs(o)*.2+(d<1.8?(1.8-d)*2:0);for(const v of T){_dkw.copy(v).sub(_dkv);const l=_dkw.length();if(rayMap(_dkv,_dkw.multiplyScalar(1/l),l).t<l-.22)s+=.9}if(s<best){best=s;by=yaw+o}}return by}
+const DCD=2.75;function dcAim(yaw,x,y,z){_ec.set(x,y+.95,z);_ed.set(Math.sin(yaw),0,Math.cos(yaw));const h=rayMap(_ec,_ed,DCD+.25);return h.t<DCD+.25?Math.max(.6,h.t-.25):DCD}
+/* 보던 방향이 우선. 등 뒤가 바로 벽이거나 몸(T)이 거의 다 가려질 때만 돌아간 방향을 고름 */
+const _dkv=new V3(),_dkw=new V3();function dcPick(q,yaw,T,keep=0){let best=1e9,by=yaw;for(const o of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.3,-2.3,3.1]){const d=dcAim(yaw+o,q.x,q.y,q.z);_dkv.copy(_ec).addScaledVector(_ed,d);let n=0;for(const v of T){_dkw.copy(v).sub(_dkv);const l=_dkw.length();if(rayMap(_dkv,_dkw.multiplyScalar(1/l),l).t<l-.22)n++}n/=T.length;const s=Math.abs(o)*.3+(d<1.7?(1.7-d)*1.6:0)+n*n*1.5-(o?0:keep);if(s<best){best=s;by=yaw+o}}return by}
 function dcFall(e){const q=e.pos,hx=e.hitX===undefined?0:e.hitX,hz=e.hitX===undefined?0:e.hitZ;return[0,.7,1.4].map(k=>new V3(q.x+hx*k,q.y+.35,q.z+hz*k))}
 /* 실제로 넘어진 자리(머리·골반·발)로 다시 확인 */
 function dcBody(e){const u=e.mesh.userData;e.mesh.updateMatrixWorld(true);return[u.head,u.pelvis,u.ankles&&u.ankles[0],u.ankles&&u.ankles[1]].filter(Boolean).map(o=>{const v=o.getWorldPosition(new V3());v.y=Math.max(v.y,e.pos.y)+.14;return v})}
-function dcStart(att,wi,head){if(HID()||INF()||NETMODE==='range')return;try{const e=myBody();e.pos=me.pos.clone();e.yaw=me.yaw;resetPose(e);e.mesh.position.copy(e.pos);e.mesh.rotation.set(0,e.yaw,0);e.alive=false;markHit(e,att,wi,head);DC.yaw=DC.yt=dcPick(e.pos,me.yaw,dcFall(e));DC.st=0;DC.lt=now();e.mesh.visible=true;DC.t=now();DC.on=1;DC.e=e}catch(x){DC.on=0}}
+function dcStart(att,wi,head){if(HID()||INF()||NETMODE==='range')return;try{const e=myBody();e.pos=me.pos.clone();e.yaw=me.yaw;resetPose(e);e.mesh.position.copy(e.pos);e.mesh.rotation.set(0,e.yaw,0);e.alive=false;markHit(e,att,wi,head);{const g=groundH(e.pos.x,e.pos.z,e.pos.y+.4);DC.p=e.pos.clone();if(e.pos.y-g<1.6)DC.p.y=g}DC.yaw=DC.yt=dcPick(DC.p,me.yaw,dcFall(e));DC.d=dcAim(DC.yaw,DC.p.x,DC.p.y,DC.p.z);DC.st=0;DC.lt=now();e.mesh.visible=true;DC.t=now();DC.on=1;DC.e=e}catch(x){DC.on=0}}
 function dcEnd(){if(!DC.on)return;DC.on=0;if(meB){resetPose(meB);meB.alive=true;meB.pos=me.pos;meB.mesh.visible=false}}
 const dcLook=()=>DC.on&&(RSP()||now()-DC.t<2300);
-function dcCam(){const e=DC.e,p=e.mesh.position,a=(now()-DC.t)/1000,k=Math.min(1,.3+a/.34),q=k*k*(3-2*k);{const n=[.3,.6,1,1.6][DC.st];if(n&&a>n){DC.st++;DC.yt=dcPick(_dkw2.set(p.x,e.pos.y,p.z),DC.yt,dcBody(e))}const t=now(),dt=Math.min(.1,(t-DC.lt)/1000);DC.lt=t;DC.yaw+=(DC.yt-DC.yaw)*(1-Math.exp(-dt*6))}const d=dcAim(DC.yaw,p.x,e.pos.y,p.z);cam.position.copy(_ec).addScaledVector(_ed,d*q);const y=e.pos.y+lerp(1.2,.45,clamp(a/.9,0,1));cam.lookAt(p.x,y,p.z)}
+function dcCam(){const q=DC.p,t=now(),dt=Math.min(.1,(t-DC.lt)/1000);DC.lt=t;if(!DC.st&&t-DC.t>700){DC.st=1;DC.yt=dcPick(q,DC.yt,dcBody(DC.e),.5)}DC.yaw+=(DC.yt-DC.yaw)*(1-Math.exp(-dt*6));const d=dcAim(DC.yaw,q.x,q.y,q.z);cam.position.copy(_ec).addScaledVector(_ed,d);cam.rotation.set(-.045,DC.yaw,0)}
 function emoCam(){const E=me.em;_ec.set(me.pos.x,me.pos.y+1.12,me.pos.z);_ed.set(0,0,1).applyEuler(_eE.set(clamp(me.pitch,-1.1,.35),me.yaw,0,'YXZ'));let d=3.1;const h=rayMap(_ec,_ed,d+.25);if(h.t<d+.25)d=Math.max(.5,h.t-.25);const k=Math.min(1,(now()-E.t)/320),e=k*k*(3-2*k);cam.position.copy(_ec).addScaledVector(_ed,d*e);cam.position.y+=(1-e)*.5;if(cam.position.y<me.pos.y+.2)cam.position.y=me.pos.y+.2;cam.rotation.set(clamp(me.pitch,-1.1,.35),me.yaw,0)}
 const _eE=new THREE.Euler();
 /* 봇: 이긴 팀은 라운드가 끝나면 춤 */
@@ -4283,7 +4283,7 @@ function dmgFor(w,part,dist){let fall=1;if(w.rng)fall=clamp(1-(dist-4)/w.rng,.15
  const pm=part==='h'?(HM[w.c]||3):part==='s'?.85:part==='l'?.65:1;return w.d*pm*fall}
 /* 맞은 방향·부위 기록 → 몸이 총알 방향으로 밀림 */
 function markHit(t,att,wi,head){t.hitT=now();t.hitH=head?1:0;const a=entById(att),w=W[wi]||{};if(!a||!a.pos||!t.pos)return;let x=t.pos.x-a.pos.x,z=t.pos.z-a.pos.z;const l=Math.hypot(x,z)||1;x/=l;z/=l;t.hitX=x;t.hitZ=z;const y=t.yaw||0,f=-Math.sin(y)*x-Math.cos(y)*z,r=Math.cos(y)*x-Math.sin(y)*z;t.hitF=f;t.hitS=r;t.hitP=w.c==='SR'||w.c==='SG'?1.6:w.c==='PT'&&w.d>50?1.35:1}
-function deathKick(t){if(t.hitX===undefined||now()-(t.hitT||-9e9)>900){t.kl=0;return}t.fallDir=t.hitF>.15?-1:1;t.fallS=clamp(t.hitS||0,-1,1);t.kh=t.hitH;const L=(t.hitP>1.3?1.9:.85)+(t.hitH?.65:0);const o=new V3(t.pos.x,t.pos.y+.6,t.pos.z),h=rayMap(o,new V3(t.hitX,0,t.hitZ),L+.9);t.kl=Math.max(0,Math.min(L,h.t-.9))}
+function deathKick(t){if(t.hitX===undefined||now()-(t.hitT||-9e9)>900){t.kl=0;return}t.fallDir=t.hitF>.15?-1:1;t.fallS=clamp(t.hitS||0,-1,1);t.kh=t.hitH;const L=(t.hitP>1.3?1.9:.85)+(t.hitH?.65:0);const o=new V3(t.pos.x,t.pos.y+.6,t.pos.z),h=rayMap(o,new V3(t.hitX,0,t.hitZ),L+.9);t.kl=Math.max(0,Math.min(L,h.t-.9));if(DC.on&&t===DC.e){const c=t.hitX*Math.sin(DC.yaw)+t.hitZ*Math.cos(DC.yaw);if(c>.2)t.kl=Math.min(t.kl,Math.max(.2,(DC.d-1.45)/c))}}
 let HPT='';/* 마지막으로 맞은 부위 */
 /* 상대 체력을 내 쪽에서도 계산: 방탄을 최대로 잡아도 죽는 피해일 때만 미리 반응. 점수는 상대 응답이 온 뒤에만 오름 */
 function preKill(t,dmg,wi,head){if(!t.alive||G.ph!=='l'||RSP()&&now()-(t.upT||0)<1700)return;if(t.sh&&HID())dmg*=100/hidHp(hidS(t.sh));const T=now();if(IFE(t))dmg*=infDm(t,wi);if(!t.pq||T-t.phT>700||t.hp<t.pq)t.pq=t.hp;const pen=(W[wi]&&W[wi].pen)||0;t.pq-=head||INF()?dmg:dmg*(1-.35*(1-pen));t.phT=T;if(t.pq<=0&&!(T-(t.pkT||-9e9)<1500)){t.pkT=T;flashHit(true,!!head);play('kill');killStreak(!!head);if(head)killBlood(t)}}
@@ -4451,10 +4451,10 @@ const RADIO={z:{t:'명령 (X)',list:['나를 따르라!','엄호해 줘!','위�
 let chatSeq=0,myChat=[],chatOpen=null,radioOpen=null,pingCool=0;const pings=[];
 const cleanTxt=(t,n)=>String(t).replace(BADCH,'').replace(/\s+/g,' ').trim().slice(0,n);
 function chatLine(name,team,scope,text,kind){for(const box of[$('chatlog'),$('lobChat')]){const el=document.createElement('div');el.className='cl'+(kind==='r'?' radio':kind==='p'?' ping':'')+(scope==='t'?' tmc':'');
-  const i=document.createElement('i');i.textContent=kind==='r'?'':kind==='p'?'[핑]':scope==='t'?'[팀]':'[전체]';const b=document.createElement('b');b.className=team;b.textContent=kind==='r'?'['+name+']':name;const sp=document.createElement('span');sp.textContent=text;el.append(i,b,sp);box.append(el);
+  const i=document.createElement('i');i.textContent=kind==='r'?'':kind==='p'?'[핑]':scope==='t'?'[팀]':'[전체]';const b=document.createElement('b');b.className=team;b.textContent=kind==='r'?'['+name+']':name;const sp=document.createElement('span');sp.textContent=kind==='r'?rvT(text):text;el.append(i,b,sp);box.append(el);
   while(box.children.length>(box.id==='lobChat'?40:8))box.firstChild.remove();if(box.id==='chatlog')setTimeout(()=>{if(!chatOpen)el.classList.add('old')},9000);else box.scrollTop=box.scrollHeight}}
 function sendChat(scope,text,kind='c',pos){text=cleanTxt(text,60);if(!text)return;const id=++chatSeq,tp=kind==='p'&&RVX[text];myChat.push(pos?[id,scope,kind,text,r2(pos.x),r2(pos.z),r2(pos.y)]:[id,scope,kind,text,0,0]);if(myChat.length>4)myChat.shift();
- if(kind!=='p'||tp)chatLine(me.name,me.team,scope,text,tp?'r':kind);if(kind==='r'||tp)rvSay(me,text,.5);if(pos&&kind==='p')addPing(pos.x,pos.y,pos.z,me.team,text,me);if(NETMODE==='mp')send(true);if(kind!=='c'&&MODE==='game'&&BH())botsHear(text,kind==='p'?pos:null,me)}
+ if(kind!=='p'||tp)chatLine(me.name,me.team,scope,text,tp?'r':kind);if(kind==='r'||tp)rvSay(me,text,.5);if(pos&&kind==='p')addPing(pos.x,pos.y,pos.z,me.team,text,me);if(NETMODE==='mp')send(true);if(kind!=='c'&&MODE==='game'&&me.alive){if(BH())botsHear(text,kind==='p'?pos:null,me);else if(NETMODE==='mp'&&!FFA()&&!HID()&&!INF()&&!PVE()&&(kind==='p'||/^(나를 따|후퇴|흩어)/.test(text)))botYes([...remotes.values()].filter(r=>isV(r.id)&&r.inMatch&&r.alive&&r.team===me.team),kind==='p'?pgK(text):'')}}
 let chatSc='a',chatSend=0;const scUI=()=>{const t=chatOpen==='t';$('chatsc').textContent=t?'팀':'전체';$('chatbar').className=t?'t'+(me.team==='r'?' red':''):''};
 function openChat(scope){chatOpen=chatSc=scope;chatSend=0;for(const k in keys)keys[k]=false;mouse.l=false;closeRadio();const ci=$('chatin');$('chatbar').hidden=false;ci.value='';scUI();document.querySelectorAll('#chatlog .cl').forEach(e=>e.classList.remove('old'));if(TOUCH)ci.focus();else setTimeout(()=>ci.focus(),0)}
 function closeChat(){chatOpen=null;const ci=$('chatin');$('chatbar').hidden=true;ci.blur();document.querySelectorAll('#chatlog .cl').forEach(e=>e.classList.add('old'))}
@@ -4466,7 +4466,7 @@ $('chatin').addEventListener('compositionend',()=>{if(chatSend){chatSend=0;setTi
 let lobSend=0;const lobGo=()=>{lobSend=0;const v=$('lobIn').value;$('lobIn').value='';if(v.trim())sendChat('a',v)};$('lobIn').addEventListener('compositionend',()=>{if(lobSend)setTimeout(()=>{if(lobSend)lobGo()},0)});
 $('lobIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.code==='Enter'){if(e.isComposing||e.keyCode===229)lobSend=1;else lobGo()}});
 document.addEventListener('keydown',e=>{if(e.code==='Enter'&&MODE==='lobby'&&!$('lobby').hidden&&$('arm').hidden&&!/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName)){e.preventDefault();$('lobIn').focus()}});
-function openRadio(k){radioOpen=k;const r=RADIO[k],el=$('radio');el.textContent='';const h=document.createElement('h4');h.textContent='무전 · '+(k==='z'?'명령 (X)':k==='c'?'응답 (J)':k==='x'?(CKEY==='c'?'보고 (N)':'보고 (C)'):'응답 (J)');el.append(h);r.list.forEach((t,i)=>{const d=document.createElement('div');d.textContent=(i+1)+'. '+t;el.append(d)});const d=document.createElement('div');d.style.opacity=.6;d.textContent='다른 키: 닫기';el.append(d);el.hidden=false}
+function openRadio(k){radioOpen=k;const r=RADIO[k],el=$('radio');el.textContent='';const h=document.createElement('h4');h.textContent='무전 · '+(k==='z'?'명령 (X)':k==='c'?'응답 (J)':k==='x'?(CKEY==='c'?'보고 (N)':'보고 (C)'):'응답 (J)');el.append(h);r.list.forEach((t,i)=>{const d=document.createElement('div');d.textContent=(i+1)+'. '+rvT(t);const m=document.createElement('small');m.textContent=t.replace(/[!.]$/,'');d.append(m);el.append(d)});const d=document.createElement('div');d.style.opacity=.6;d.textContent='다른 키: 닫기';el.append(d);el.hidden=false}
 function closeRadio(){radioOpen=null;$('radio').hidden=true}
 /* ================= 핑: 짧게 누르면 보고 있는 곳, 누른 채 밀면 방향으로 종류 고르기 ================= */
 const PGT={'돌격!':'go','적 발견!':'foe','저격수 조심!':'snp','지원 필요!':'hlp','엄호해 줘!':'cov','위치 사수!':'hold','A사이트로 가자!':'go','B사이트로 가자!':'go','A사이트에 적 있다!':'foe','B사이트에 적 있다!':'foe','C4 설치됐다!':'c4','C4 여기!':'c4'},
@@ -4507,7 +4507,7 @@ function updatePings(){if(PG.on){if(!pgOK()||!TOUCH&&!locked())pgUp(0);else if(!
   const o=Math.min(1,Math.min(age*9,(PGL-age)*1.6))*(ads?.08+.92*clamp((n-u*50)/(u*110),0,1):nr?.86:1);
   p.el.style.transform='translate('+(W/2+x).toFixed(1)+'px,'+(H/2+y).toFixed(1)+'px)';if(Math.abs(o-p.o)>.02){p.o=o;p.el.style.opacity=o.toFixed(2)}}}
 /* 봇이 무전과 핑을 들음(혼자 할 때, 또는 방장 쪽 봇) */
-let bsT=0;function botSpot(b,q){if(NETMODE!=='solo'||b.team!==me.team||FFA()||HID()||INF()||PVE()||DUEL()||G.ph!=='l'||!q.pos)return;const t=now();if(t<bsT||Math.random()<.4)return;bsT=t+rnd(11000,17000);const w=W[q.isMe?me.wIdx:q.w],sn=w&&w.c==='SR'&&!SNP(),x=sn?'저격수 조심!':'적 발견!';addPing(q.pos.x,q.pos.y+1.1,q.pos.z,b.team,x,b);chatLine(b.name,b.team,'t',x,'r');b.radioT=t;vxRadio(b,sn?'sniper':'spot')}
+let bsT=0;function botSpot(b,q){if(NETMODE!=='solo'||b.team!==me.team||FFA()||HID()||INF()||PVE()||DUEL()||G.ph!=='l'||!q.pos)return;const t=now();if(t<bsT)return;if(Math.random()<.4){bsT=t+rnd(4000,8000);return}bsT=t+rnd(14000,22000);const w=W[q.isMe?me.wIdx:q.w],sn=w&&w.c==='SR'&&!SNP(),x=sn?'저격수 조심!':'적 발견!';addPing(q.pos.x,q.pos.y+1.1,q.pos.z,b.team,x,b);chatLine(b.name,b.team,'t',x,'r');b.radioT=t;vxRadio(b,sn?'sniper':'spot')}
 let bhT=-9e9;function botsHear(text,pos,who=me){if(FFA()||HID()||INF()||!nav)return;const L=ents.filter(b=>b.isBot&&b.team===who.team&&b.alive);if(!L.length)return;const m=MAPS[curMap],t=now(),k=pos?pgK(text):'';let hit=[];
  const near=n=>[...L].sort((a,b)=>a.pos.distanceToSquared(pos)-b.pos.distanceToSquared(pos)).slice(0,n),
  go=(A,wait,ms,face)=>{const c=pos.clone(),dx=who.pos.x-c.x,dz=who.pos.z-c.z,l=Math.hypot(dx,dz)||1;if(l>1.2){c.x+=dx/l*.7;c.z+=dz/l*.7}c.y=groundH(c.x,c.z,c.y+.4);A.forEach((b,i)=>{const a=i*2.4+b.rsd,q=i?1.5:0,p=navP(freeNear(c.x+Math.cos(a)*q,c.z+Math.sin(a)*q,c.y));b.ord={p,t:t+ms,w:wait,a:0};b.path=null;b.follow=0;b.lastSeen=null;if(face!==undefined)b.face=face;hit.push(b)})};
@@ -4519,9 +4519,10 @@ let bhT=-9e9;function botsHear(text,pos,who=me){if(FFA()||HID()||INF()||!nav)ret
   else if(k==='foe'||k==='snp'){go(near(2),1800,15000);for(const b of L)if(!b.target){b.alertP=pos.clone();b.alertT=t+1500}}
   else if(k==='hlp'||k==='cov')go(near(3),7000,20000);
   else go(near(k==='c4'?3:1),3000,16000)}
- if(hit.length&&t-bhT>2600){bhT=t;const b=hit[Math.random()*hit.length|0];setTimeout(()=>{if(!b.alive||MODE!=='game'||b.team!==me.team)return;const x=k==='hold'&&Math.random()<.4?'위치 잡았다.':'확인!';chatLine(b.name,b.team,'t',x,'r');b.radioT=now();rvSay(b,x,.4)},rnd(900,1500))}}
+ if(who===me)botYes(hit,k)}
+function botYes(L,k){const t=now();if(!L.length||t-bhT<2600)return;bhT=t;const b=L[Math.random()*L.length|0];setTimeout(()=>{if(!b.alive||MODE!=='game'||b.team!==me.team)return;const x=k==='hold'&&Math.random()<.4?'위치 잡았다.':'확인!';chatLine(b.name,b.team,'t',x,'r');b.radioT=now();rvSay(b,x,.4)},rnd(900,1500))}
 /* 명령받은 자리: 도착해서 잠깐(위치 사수는 오래) 있다가 원래 하던 일로 */
-function botOrd(b,i){if(b.sn)return null;const o=b.ord,t=now();if(o){if(t>o.t||G.md==='bomb'&&G.bm===1)b.ord=null;else{if(!o.a&&gDist(b,o.p)<1.7){o.a=1;o.t=Math.min(o.t,t+o.w)}return o.p}}
+function botOrd(b,i){if(b.sn)return null;const o=b.ord,t=now();if(o){if(t>o.t||G.md==='bomb'&&G.bm===1){b.ord=null;b.post=null;b.face=null}else{if(!o.a&&gDist(b,o.p)<1.7){o.a=1;o.t=Math.min(o.t,t+o.w)}return o.p}}
  if(b.follow>t&&!(G.md==='bomb'&&G.bm===1)){const L=b.lead||me;if(L.team===b.team&&L.alive&&L.pos){if(!b.fv||t-b.fvT>700)b.fvT=t,b.fv=new V3(L.pos.x+Math.sin(i*2.1)*1.8,L.pos.y,L.pos.z+Math.cos(i*2.1)*1.8);return b.fv}}return null}
 
 /* ================= 무기 버리기 / 줍기 (G) ================= */
@@ -4917,7 +4918,7 @@ const HDM=[];function hitDmg(t,dmg,head){if(!t||HID()&&t.sh)return;const n=now()
 /* ================= 서든어택 전투 느낌: 음성 · 맞힌 자리 · 콤보 · 맞대결 · 세이브 찬스 ================= */
 /* 음성 파일(무전 남/여 · 안내 · 비명)은 게임 소리를 다 받은 뒤 따로 받음 */
 const VX={b:{},o:{},n:0,aT:0,rT:0,pl:{},dT:0,dN:0};let VOXV=typeof LS.vox==='number'?LS.vox:1;
-function vxLoad(){if(!AC||VX.n)return;VX.n=1;const J=(f,g)=>fetch('snd/'+f+'.json?1').then(r=>r.ok?r.json():Promise.reject()).then(g).catch(()=>{}),A=(f,k)=>fetch('snd/'+f+'.mp3?1').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(b=>{VX.b[k]=b}).catch(()=>{});
+function vxLoad(){if(!AC||VX.n)return;VX.n=1;const J=(f,g)=>fetch('snd/'+f+'.json?2').then(r=>r.ok?r.json():Promise.reject()).then(g).catch(()=>{}),A=(f,k)=>fetch('snd/'+f+'.mp3?2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(b=>{VX.b[k]=b}).catch(()=>{});
  J('vox',o=>{Object.assign(VX.o,o);A('vox_a','a');A('vox_m','m');A('vox_f','f')});J('pain',o=>{VX.o.p=o;A('pain','p')})}
 function vxRaw(s,q,{pos=null,vol=1,at=0,radio=0,rate=1}={}){const B=VX.b[s];if(!AC||!B||!q||VOXV<=0)return 0;let g=vol*VOXV,pan=0,lp=0;
  if(pos){const dx=pos.x-cam.position.x,dz=pos.z-cam.position.z,d=Math.hypot(dx,dz);g/=1+d*.07;pan=clamp(-Math.sin(Math.atan2(-dx,-dz)-cam.rotation.y),-1,1)*.8;lp=clamp(9500-d*200,1500,9500)}
@@ -4930,6 +4931,7 @@ const vxSex=e=>{const c=!e||e===me||e.isMe?myCh():e.mesh&&e.mesh.userData.ch||''
 function vxRadio(e,k,dl=0){const s=vxSex(e),q=VX.o[s]&&VX.o[s][k];if(!q||!VX.b[s]||!AC||VOXV<=0)return false;const t=AC.currentTime,mine=e===me||e.isMe,P=VX.o.p;if(!mine&&t+dl<VX.rT)return true;VX.rT=t+dl+q[1];if(mine){vxRaw(s,q,{vol:.8,at:dl});return true}
  if(P&&P.on)vxRaw('p',P.on,{vol:.3,at:dl});vxRaw(s,q,{vol:.66,at:dl+.07,radio:1});if(P&&P.off)vxRaw('p',P.off,{vol:.26,at:dl+.09+q[1]});return true}
 const RVX={'나를 따르라!':'follow','엄호해 줘!':'cover','위치 사수!':'hold','A사이트로 가자!':'asite','B사이트로 가자!':'bsite','돌격!':'go','후퇴!':'back','흩어져!':'spread','적 발견!':'spot','A사이트에 적 있다!':'ena','B사이트에 적 있다!':'enb','C4 설치됐다!':'bomb','이쪽은 안전하다.':'clear','저격수 조심!':'sniper','지원 필요!':'backup','적 하나 남았다!':'one','확인!':'roger','안 된다.':'neg','잘했어!':'nice','수고했어!':'gj','미안!':'sorry','수류탄 던진다!':'fith','재장전 중!':'reload','위치 잡았다.':'pos'};
+const RVT={follow:'Follow me!',cover:'Cover me!',hold:'Hold position!',asite:'Go to A site!',bsite:'Go to B site!',go:'Go go go!',back:'Fall back!',spread:'Spread out!',spot:'Enemy spotted!',ena:'Enemy at A site!',enb:'Enemy at B site!',bomb:'The bomb is planted!',clear:'Area clear.',sniper:'Sniper!',backup:'Call for backup!',one:'One enemy left!',roger:'Roger that.',neg:'Negative.',nice:'Nice shot!',gj:'Good job!',sorry:'Sorry!',fith:'Fire in the hole!',reload:'Reloading!',pos:"I'm in position."},rvT=t=>RVT[RVX[t]]||t;
 function rvSay(e,txt,v){if(!vxRadio(e,RVX[txt]))play('radio',null,v)}
 /* 수류탄을 던지면 우리 편에게 들림 */
 function fithSay(e){const mine=e===me,t=now();if(!mine&&(FFA()||e.team!==me.team)||t-(e.fiT||-9e9)<2500)return;e.fiT=t;if(!FFA())chatLine(e.name,e.team,'t','Fire in the hole!','r');vxRadio(e,'fith',mine?.1:0);if(!mine)e.radioT=t}
@@ -5481,7 +5483,7 @@ function watchG(){zWatch();if(bdA&&G.ph!=='e'){bdA=0;$('board').hidden=true}
  const key=G.mt+':'+G.r;
  if(key!==Wt.key){const newMatch=G.mt!==Wt.mt;Wt.key=key;Wt.mt=G.mt;const swapNow=!newMatch&&!!G.sw!==!!Wt.sw;Wt.sw=G.sw;
   if(swapNow){me.team=me.team==='b'?'r':'b';if(BH())for(const b of ents)if(b.isBot&&!b.isZ){gunFallOff(b);scene.remove(b.mesh);b.team=b.team==='b'?'r':'b';b.mesh=makeSoldier(b.team,b.name,b.w0===undefined?b.w:b.w0);b.mesh.position.copy(b.pos);scene.add(b.mesh)}}
-  if(newMatch){zWatch();me.k=0;me.d=0;me.a=0;me.gp=0;try{const rj=JSON.parse(sessionStorage.getItem('sa_rejoin')||'null');if(rj&&rj.mt===G.mt&&NETMODE==='mp'){me.k=rj.k|0;me.d=rj.d|0;me.a=rj.a|0;me.gp=rj.gp|0;if(!!G.sw!==!!rj.sw&&rj.team===me.team)me.team=me.team==='b'?'r':'b';flashHint('재접속 — 이번 경기 기록을 이어서 해요')}}catch(e){}gunInit();infInit();BN.lf={}}clearFX();if(INF())infRound();resetMeForRound(G.ph==='f'||NETMODE==='range'||NETMODE==='solo'||G.ph==='l'&&(RSP()||newMatch&&G.r===1&&G.bm===0&&RLEN()-(G.endAt-now())<12000));botFill();if(BH())resetBotsForRound();
+  if(newMatch){zWatch();me.k=0;me.d=0;me.a=0;me.gp=0;try{const rj=JSON.parse(sessionStorage.getItem('sa_rejoin')||'null');if(rj&&rj.mt===G.mt&&NETMODE==='mp'){me.k=rj.k|0;me.d=rj.d|0;me.a=rj.a|0;me.gp=rj.gp|0;if(!!G.sw!==!!rj.sw&&rj.team===me.team)me.team=me.team==='b'?'r':'b';flashHint('재접속 — 이번 경기 기록을 이어서 해요')}}catch(e){}gunInit();infInit();BN.lf={}}clearFX();if(INF())infRound();resetMeForRound(G.ph==='f'||NETMODE==='range'||NETMODE==='solo'||G.ph==='l'&&(RSP()||newMatch&&G.r===1&&G.bm===0&&RLEN()-(G.endAt-now())<12000));botFill();if(BH())resetBotsForRound();wloT=Math.min(wloT,.35);
   if(G.ph==='f'&&NETMODE!=='range')PVE()?say('좀비 협동전','',2):HID()?say(me.team==='r'?'찾는 팀':'숨는 팀',me.team==='r'?'':TOUCH?'물건을 보고 발사 버튼 → 변신':'물건을 보고 클릭 → 변신',3,me.team==='r'?'#ff5546':'#4f8bff'):INF()?say(newMatch?'감염전':G.r+'라운드',newMatch?'곧 감염자가 나와요':'',2.4,'#b8e04a'):say(SNP()?'저격전':TDM()?'팀 데스매치':GUN()?'무기 승급전':FFA()?'개인전':swapNow?'공수 교대':G.r+'라운드',TDM()?TKN()+'킬 선승':GUN()?'잡을 때마다 다음 총':FFA()?(G.tgt*4)+'킬 선승':DUEL()?W[duelW()[0]].n:G.md==='knife'?'칼전':me.team==='r'?'공격 · C4 설치':'수비 · C4 저지');$('result').hidden=true}
  if(G.ph!==Wt.ph){
   if(G.ph==='l'&&NETMODE!=='range'&&!PVE()){centerT=Math.min(centerT,.5);if(INF()&&!G.iz.includes(myId()))say('감염 시작','',1.6,'#ff5546');roundVoice()}
@@ -5754,7 +5756,7 @@ function upsertRemote(p){const pr=p.presence;let r=remotes.get(p.peer);const tea
  const alive=new Set();if(Array.isArray(pr.n))for(const n of pr.n){if(!Array.isArray(n))continue;const id=num(n[0]);if(id<=r.lastX)continue;alive.add(id);let m=r.nadeMeshes.get(id);if(!m){m=nadeMesh(NT[num(n[1])]||'frag');r.nadeMeshes.set(id,m);if(r.alive)fithSay(r)}m.position.set(num(n[2]),num(n[3]),num(n[4]))}
  for(const[id,m]of r.nadeMeshes)if(!alive.has(id)){scene.remove(m);r.nadeMeshes.delete(id)}
  // 채팅 · 무전 · 핑
- if(Array.isArray(pr.ch))for(const c of pr.ch){if(!Array.isArray(c))continue;const id=num(c[0]);if(id<=r.lastCh)continue;r.lastCh=id;const scope=c[1]==='t'?'t':'a',kind=c[2]==='r'?'r':c[2]==='p'?'p':'c';const txt=cleanTxt(c[3],60);if(!txt)continue;const tp=kind==='p'&&RVX[txt];if(kind!=='c'&&amHost&&MODE==='game'&&r.alive)botsHear(txt,kind==='p'?new V3(num(c[4]),c[6]===undefined?r.pos.y:num(c[6]),num(c[5])):null,r);if(scope==='t'&&r.team!==me.team)continue;if(kind!=='p'||tp)chatLine(r.name,r.team,scope,txt,tp?'r':kind);if(kind==='r'||tp)rvSay(r,txt,.4);if(kind==='p')addPing(num(c[4]),c[6]===undefined?null:num(c[6]),num(c[5]),r.team,txt,r);else if(kind==='r'&&r.alive&&MODE==='game')addPingSoft(r)}
+ if(Array.isArray(pr.ch))for(const c of pr.ch){if(!Array.isArray(c))continue;const id=num(c[0]);if(id<=r.lastCh)continue;r.lastCh=id;const scope=c[1]==='t'?'t':'a',kind=c[2]==='r'?'r':c[2]==='p'?'p':'c';const txt=cleanTxt(c[3],60);if(!txt)continue;const tp=kind==='p'&&RVX[txt];if(kind!=='c'&&amHost&&BH()&&MODE==='game'&&r.alive)botsHear(txt,kind==='p'?new V3(num(c[4]),c[6]===undefined?r.pos.y:num(c[6]),num(c[5])):null,r);if(scope==='t'&&r.team!==me.team)continue;if(kind!=='p'||tp)chatLine(r.name,r.team,scope,txt,tp?'r':kind);if(kind==='r'||tp)rvSay(r,txt,.4);if(kind==='p')addPing(num(c[4]),c[6]===undefined?null:num(c[6]),num(c[5]),r.team,txt,r);else if(kind==='r'&&r.alive&&MODE==='game')addPingSoft(r)}
  // 버린 무기 / 주운 무기
  if(Array.isArray(pr.dr)){const keep=new Set();for(const d of pr.dr){if(!Array.isArray(d))continue;const key=r.id+':'+num(d[0]);keep.add(key);if(!r.takenDrops||!r.takenDrops.has(key))addDrop(key,num(d[1],-1),num(d[2]),num(d[3]),clamp(num(d[4]),0,99),clamp(num(d[5]),0,300))}for(const k2 of[...drops.keys()])if(k2.startsWith(r.id+':')&&!keep.has(k2))removeDrop(k2)}
  if(Array.isArray(pr.pk))for(const p of pr.pk){if(!Array.isArray(p))continue;if(p[0]===myPeer){const id=num(p[1]);myDropList=myDropList.filter(e=>e[0]!==id);removeDrop(myPeer+':'+id)}else if(typeof p[0]==='string'){removeDrop(p[0]+':'+num(p[1]));const o=remotes.get(p[0]);if(o){o.takenDrops=o.takenDrops||new Set();o.takenDrops.add(p[0]+':'+num(p[1]))}}}
